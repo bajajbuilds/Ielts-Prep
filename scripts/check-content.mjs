@@ -1,8 +1,11 @@
 // Checks every practice paper: numbering, answer keys, word limits, and that listening answers are really spoken.
+import { existsSync } from 'node:fs';
 import { normalise } from '../src/lib/scoring.js';
+import { templateFor, tipFor } from '../src/lib/tips.js';
+const IDS = { listening: [1, 2, 3, 4, 5, 6], reading: [1, 2, 3, 4, 5, 6].filter((i) => existsSync(new URL(`../src/content/reading/r${i}.js`, import.meta.url))) };
 let bad = 0; const err = (m) => { bad++; console.error('✗', m); };
 const rom = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/;
-for (const kind of ['listening', 'reading']) for (const i of [1, 2, 3]) {
+for (const kind of ['listening', 'reading']) for (const i of IDS[kind]) {
   const t = (await import(`../src/content/${kind}/${kind[0]}${i}.js`)).default;
   let next = 1; const id = `${kind} ${i}`;
   for (const p of t.parts) {
@@ -38,22 +41,32 @@ for (const kind of ['listening', 'reading']) for (const i of [1, 2, 3]) {
     }
     console.log(`${id} "${p.title}": ${words.split(' ').length} words`);
   }
+  // parts from different exams are mixed, so every part must always hold the same question numbers
+  const ends = t.parts.map((p) => p.groups.at(-1).n[1]).join(); if (ends !== (kind === 'listening' ? '10,20,30,40' : '13,26,40')) err(`${id}: parts end at ${ends}`);
   if (next !== 41) err(`${id}: ends at ${next - 1}`);
 }
 // the "practise this type" index must match the papers
-const { WHERE } = await import('../src/lib/content.js');
+const { WHERE } = await import('../src/lib/mix.js');
 for (const kind of ['listening', 'reading']) {
   const real = {};
-  for (const i of [1, 2, 3]) (await import(`../src/content/${kind}/${kind[0]}${i}.js`)).default.parts.forEach((p, pi) => p.groups.forEach((g) => (real[g.kind] ||= new Set()).add(`${i}-${pi + 1}`)));
+  for (const i of IDS[kind]) (await import(`../src/content/${kind}/${kind[0]}${i}.js`)).default.parts.forEach((p, pi) => p.groups.forEach((g) => (real[g.kind] ||= new Set()).add(`${i}-${pi + 1}`)));
   for (const k of new Set([...Object.keys(real), ...Object.keys(WHERE[kind])])) {
-    const a = [...(real[k] || [])].sort().join(), b = (WHERE[kind][k] || []).map((x) => x.join('-')).sort().join();
+    const a = [...(real[k] || [])].sort().join(), b = (WHERE[kind][k] || []).map((x) => x.slice(0, 2).join('-')).sort().join();
     if (a !== b) err(`${kind} index "${k}": papers ${a}, index ${b}`);
   }
 }
-for (const w of (await import('../src/content/writing.js')).default) {
-  const c = (s) => s.trim().split(/\s+/).length;
-  console.log(`writing ${w.id}: ${c(w.task1.model)} / ${c(w.task2.model)}`);
-  if (c(w.task1.model) < 150 || c(w.task2.model) < 250) err(`writing ${w.id}: model too short`);
+const { TASK1, TASK2, SPEAKING_SETS } = await import('../src/lib/sets.js');
+const count = (s) => s.trim().split(/\s+/).length;
+for (const [n, list, min] of [[1, TASK1, 150], [2, TASK2, 250]]) for (const t of list) {
+  if (count(t.model) < min) err(`task ${n} number ${t.id}: sample too short`);
+  if (t.alt && count(t.alt.text) < min) err(`task ${n} number ${t.id}: second sample too short`);
+  if (!templateFor(n, t.id)) err(`task ${n} number ${t.id}: no template`);
 }
-for (const s of (await import('../src/content/speaking.js')).default) console.log(`speaking ${s.id}: long turn ${s.model2.split(/\s+/).length} words`);
+const audio = new URL('../public/audio/', import.meta.url), has = (f) => existsSync(new URL(f, audio)) || err(`missing recording ${f}`);
+for (const i of IDS.listening) for (const p of [1, 2, 3, 4]) has(`listening/${i}-${p}.mp3`);
+for (const s of SPEAKING_SETS) {
+  if (count(s.model2) < 230) err(`speaking ${s.id}: long turn is only ${count(s.model2)} words`);
+  let q = 0; s.part1.forEach((t) => t.qs.forEach(() => has(`speaking/${s.id}-q${++q}.mp3`))); s.part3.forEach((_, i) => has(`speaking/${s.id}-d${i + 1}.mp3`)); ['card', 'go', 'model'].forEach((x) => has(`speaking/${s.id}-${x}.mp3`));
+}
+for (const [kind, w] of Object.entries(WHERE)) for (const k of Object.keys(w)) if (!tipFor(kind, k)) err(`${kind} "${k}": no guide section`);
 console.log(bad ? `${bad} problems` : 'All papers pass'); process.exit(bad ? 1 : 0);

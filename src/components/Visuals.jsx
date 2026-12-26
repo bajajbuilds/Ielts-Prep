@@ -27,7 +27,7 @@ function Line({ v }) {
 function Bar({ v }) {
   const W = 600, H = 320, l = 44, r = 10, t = 20, b = 34, g = (W - l - r) / v.x.length, bw = 52;
   const y = (n) => H - b - (n / v.max) * (H - t - b);
-  const ticks = [0, 200, 400, 600, 800];
+  const ticks = [0, 1, 2, 3, 4].map((i) => (i * v.max) / 4);
   return <figure className="chart"><figcaption>{v.title}</figcaption>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${v.title}. ${v.series.map(([n, d]) => `${n}: ${d.map((q, i) => `${v.x[i]} ${q}`).join(', ')}`).join('. ')}`}>
       {ticks.map((n) => <g key={n}><line x1={l} x2={W - r} y1={y(n)} y2={y(n)} stroke={RULE} /><text x={l - 8} y={y(n) + 4} textAnchor="end" fontSize="13" fill={SOFT}>{n}</text></g>)}
@@ -64,7 +64,7 @@ function Process({ v }) {
       {[0, 1, 2].map((i) => <line key={i} x1={137 + i * 150} x2={158 + i * 150} y1="64" y2="64" stroke={INK} strokeWidth="1.8" markerEnd="url(#ar)" />)}
       <line x1="523" x2="523" y1="116" y2="193" stroke={INK} strokeWidth="1.8" markerEnd="url(#ar)" />
       {[0, 1, 2].map((i) => <line key={i} x1={459 - i * 150} x2={438 - i * 150} y1="246" y2="246" stroke={INK} strokeWidth="1.8" markerEnd="url(#ar)" />)}
-      <line x1="73" x2="73" y1="194" y2="117" stroke={INK} strokeWidth="1.8" strokeDasharray="5 4" markerEnd="url(#ar)" /><text x="84" y="160" fontSize="13" fill={INK}>{v.loop}</text>
+      {v.loop && <><line x1="73" x2="73" y1="194" y2="117" stroke={INK} strokeWidth="1.8" strokeDasharray="5 4" markerEnd="url(#ar)" /><text x="84" y="160" fontSize="13" fill={INK}>{v.loop}</text></>}
     </svg></figure>;
 }
 

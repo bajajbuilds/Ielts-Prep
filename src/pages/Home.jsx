@@ -1,17 +1,27 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import BandLine from '../components/BandLine.jsx';
+import { Tasks, useDone } from '../components/Day.jsx';
+import { daysBetween, makePlan } from '../lib/plan.js';
+import { useProfile } from '../lib/profile.js';
+import { today } from '../lib/today.js';
+
+function Mine({ p }) {
+  const [is, toggle] = useDone(), now = today(), day = useMemo(() => makePlan(p).days.find((d) => d.date === now), [p, now]), left = p.exam ? daysBetween(now, p.exam) : 0;
+  return <section className="wrap hero mine"><h1>Hello {p.name}{left > 0 && <>, <mark>{left} {left === 1 ? 'day' : 'days'}</mark> to go</>}</h1>
+    {day ? <div className="todaybox"><h2>Today</h2><Tasks {...{ day, is, toggle }} /></div> : <p className="lead">Your plan has ended. <Link to="/plan">Make the next one</Link> from your latest results.</p>}
+    <div className="row"><Link className="btn" to="/plan">See my whole plan</Link><Link className="btn ghost" to="/practice">Take a random exam</Link></div></section>;
+}
 
 export default function Home() {
-  useEffect(() => { document.title = 'IELTS Prep: practise for the scores teachers need'; }, []);
-  return <main><section className="wrap hero"><h1><span>Listening <mark>8</mark></span> <span>Reading <mark>7</mark></span> <span>Writing <mark>7</mark></span> <span>Speaking <mark>8</mark></span></h1>
-    <p className="lead">These are the IELTS Academic scores you need to teach in Victoria. Each one has to be met on its own. Practise with full exam papers, see your band, and learn how every question type works.</p>
-    <div className="row"><Link className="btn" to="/practice">Start practising</Link><Link className="btn ghost" to="/learn">Learn the techniques</Link></div></section>
-    <section className="wrap"><h2>Where you are now</h2><p>The highlighted part of each line is where you need to be. Your latest result appears on it after each full paper.</p><BandLine /></section>
-    <section className="band-alt"><div className="wrap two-col"><div><h2>Practise like the real test</h2><p>The test screen has a countdown, question numbers along the bottom, flags, and highlighting in the passage. Recordings play once in exam mode.</p>
-      <ul className="plain"><li><Link to="/practice/listening">3 Listening papers</Link>, with recordings and transcripts</li><li><Link to="/practice/reading">3 Reading papers</Link>, covering every question type</li><li><Link to="/practice/writing">6 Writing papers</Link>, with model answers</li><li><Link to="/practice/speaking">6 Speaking tests</Link>, with a spoken examiner</li></ul></div>
-      <div><h2>Learn how to answer</h2><p>Each skill has its own guide: what the question tests, the steps to follow, the traps, and a worked example you can try.</p>
-      <ul className="plain"><li><Link to="/learn/listening">Listening tips</Link></li><li><Link to="/learn/reading">Reading tips</Link></li><li><Link to="/learn/writing">Writing tips</Link></li><li><Link to="/learn/speaking">Speaking tips</Link></li></ul></div></div></section>
-    <section className="wrap"><h2>A good way to begin</h2><ol className="begin"><li><b>Find your level.</b> Do one paper in each skill in exam mode. It takes about three hours, and you can spread it over a few days.</li><li><b>Work on the gaps.</b> Your results show your weakest question types. Read that section of the guide, then practise just those parts.</li><li><b>Test again.</b> Do a new paper in exam mode each week. Book the test when you have met the target twice in a row in every skill.</li></ol>
-      <p>Before you book, check <Link to="/scores">which tests VIT accepts</Link>. IELTS Online is not one of them.</p></section></main>;
+  const p = useProfile();
+  useEffect(() => { document.title = 'IELTS Prep: a different practice exam every time'; }, []);
+  return <main>{p ? <Mine key={p.seed} p={p} /> : <section className="wrap hero"><h1>A <mark>different</mark> IELTS exam every time you practise</h1>
+    <p className="lead">Hard, realistic IELTS Academic exams in all four skills, with your band at the end. Tell us your exam date and the score you need, and get a day-by-day plan.</p>
+    <div className="row"><Link className="btn big" to="/start">Make my study plan</Link><Link className="btn ghost big" to="/practice">Take an exam now</Link></div></section>}
+    <section className="wrap"><h2>Where you are now</h2><p>The highlighted part of each line is where you {p ? 'need' : 'want'} to be. Your latest result appears on it after each full exam.</p><BandLine /></section>
+    <section className="band-alt"><div className="wrap two-col"><div><h2>Practise like the real test</h2><p>The screen has a countdown, question numbers along the bottom, flags, and highlighting in the passage. Recordings play once in exam mode.</p>
+      <ul className="plain"><li><Link to="/practice/listening">Listening</Link>, with recordings and transcripts</li><li><Link to="/practice/reading">Reading</Link>, with a reason for every answer</li><li><Link to="/practice/writing">Writing</Link>, with sample answers and checks</li><li><Link to="/practice/speaking">Speaking</Link>, with a spoken examiner</li></ul></div>
+      <div><h2>Learn how to answer</h2><p>For every question type: the trick, what to do with each question, and the words that give the answer away.</p>
+      <ul className="plain"><li><Link to="/learn">Tricks for every question type</Link></li><li><Link to="/learn/writing/templates">Writing templates</Link></li><li><Link to="/learn/writing/samples">Sample Writing answers</Link></li><li><Link to="/learn/speaking/templates">Speaking templates and sample answers</Link></li></ul></div></div></section></main>;
 }

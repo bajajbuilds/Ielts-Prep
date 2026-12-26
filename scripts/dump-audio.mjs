@@ -3,7 +3,7 @@ import { writeFileSync, existsSync } from 'node:fs';
 const N = 'bf_emma', P = ['One', 'Two', 'Three', 'Four'];
 const jobs = [];
 const say = (r) => { const [a, b] = r.split('-'); return `questions ${a} to ${b}`; };
-if (process.argv[2] !== 'speaking') for (const i of [1, 2, 3]) {
+if (process.argv[2] !== 'speaking') for (const i of [1, 2, 3, 4, 5, 6]) {
   const t = (await import(`../src/content/listening/l${i}.js`)).default;
   t.parts.forEach((p, pi) => {
     const nar = (text, gap = 0.8) => ({ text, voice: N, speed: 0.95, gap });
@@ -20,7 +20,7 @@ if (process.argv[2] !== 'speaking') for (const i of [1, 2, 3]) {
   });
 }
 if (existsSync(new URL('../src/content/speaking.js', import.meta.url)) && process.argv[2] !== 'listening') {
-  const { default: sets } = await import('../src/content/speaking.js');
+  const sets = [...(await import('../src/content/speaking.js')).default, ...(await import('../src/content/speaking2.js')).default];
   for (const s of sets) {
     const q = (f, text, voice = s.voice, speed = 0.98) => jobs.push({ file: `speaking/${s.id}-${f}.mp3`, segments: [{ text, voice, speed, gap: 0.2 }] });
     let i = 0; for (const t of s.part1) for (const x of t.qs) q(`q${++i}`, x);

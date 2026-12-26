@@ -32,7 +32,7 @@ export default [
     ]
   },
   {
-    id: 3, title: 'Speaking Test 3', topics: 'Food, reading, a skill you learned, learning and practice', voice: 'bf_alice', modelVoice: 'bf_emma',
+    id: 3, title: 'Speaking Test 3', topics: 'Food, reading, a skill you learned, learning and practice', voice: 'bf_emma', modelVoice: 'bf_emma',
     part1: [
       { topic: 'Food and cooking', qs: ['Do you enjoy cooking?', 'What did you like to eat when you were a child?', 'Do you prefer eating at home or eating out?', 'Is there any food from another country that you particularly like?'] },
       { topic: 'Reading', qs: ['Do you read much in your free time?', 'What kinds of things do you like to read?', 'Did your parents read to you when you were young?', 'Do you prefer paper books or reading on a screen?'] }
@@ -48,7 +48,7 @@ export default [
     ]
   },
   {
-    id: 4, title: 'Speaking Test 4', topics: 'Your neighbourhood, music, a time you helped someone, communities', voice: 'bm_daniel', modelVoice: 'bm_george',
+    id: 4, title: 'Speaking Test 4', topics: 'Your neighbourhood, music, a time you helped someone, communities', voice: 'bm_george', modelVoice: 'bm_george',
     part1: [
       { topic: 'Your neighbourhood', qs: ['How long have you lived in your neighbourhood?', 'What do you like about living there?', 'Do you know your neighbours well?', 'Has the area changed in recent years?'] },
       { topic: 'Music', qs: ['What kind of music do you enjoy?', 'Have you ever learned to play an instrument?', 'Do you listen to music while you are working or studying?', 'Do you think all children should have music lessons at school?'] }
@@ -64,7 +64,7 @@ export default [
     ]
   },
   {
-    id: 5, title: 'Speaking Test 5', topics: 'Transport, photographs, an object that matters to you, possessions and shopping', voice: 'bf_lily', modelVoice: 'bf_alice',
+    id: 5, title: 'Speaking Test 5', topics: 'Transport, photographs, an object that matters to you, possessions and shopping', voice: 'bf_emma', modelVoice: 'bf_alice',
     part1: [
       { topic: 'Transport', qs: ['How do you usually travel to work or college?', 'What is public transport like in your area?', 'Do you enjoy long journeys?', 'Would you rather travel by train or by plane?'] },
       { topic: 'Photographs', qs: ['Do you take a lot of photographs?', 'Do you prefer taking photographs or being in them?', 'How do you keep your photographs?', 'Is there a photograph that is special to you?'] }
@@ -80,7 +80,7 @@ export default [
     ]
   },
   {
-    id: 6, title: 'Speaking Test 6', topics: 'Your home town, free time, a difficult decision, decisions and advice', voice: 'bm_lewis', modelVoice: 'bm_fable',
+    id: 6, title: 'Speaking Test 6', topics: 'Your home town, free time, a difficult decision, decisions and advice', voice: 'bm_george', modelVoice: 'bm_fable',
     part1: [
       { topic: 'Your home town', qs: ['Where did you grow up?', 'What is your home town known for?', 'Is it a good place for young people to live?', 'Do you go back there often?'] },
       { topic: 'Free time', qs: ['What do you like to do when you have some free time?', 'Do you prefer to relax alone or with other people?', 'Do you have more free time now than you did five years ago?', 'Is there a hobby that you would like to take up?'] }

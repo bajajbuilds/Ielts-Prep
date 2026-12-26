@@ -1,5 +1,5 @@
 const listening = {
-  name: 'Listening', target: 8.0,
+  name: 'Listening',
   lead: 'For band 8 you need about 35 correct answers out of 40. That leaves room for five mistakes, so careless errors matter as much as hard questions.',
   facts: [['Length', 'About 30 minutes, then 2 minutes to check your answers on computer'], ['Questions', '40, in four parts of 10'], ['Audio', 'Played once only, with a range of English accents'], ['Marks', 'One mark each. No marks are taken away for wrong answers'], ['Part 1', 'A conversation about an everyday matter, such as a booking'], ['Part 2', 'One person speaking about an everyday topic, such as a tour'], ['Part 3', 'Two to four people discussing study or training'], ['Part 4', 'A lecture or talk on an academic subject']],
   basics: [
@@ -42,12 +42,11 @@ const listening = {
       tips: ['Leave out "a" and "the" if they would break the word limit.'] }
   ],
   mistakes: ['Losing marks to spelling. Keep a list of every word you misspell in practice and test yourself weekly.', 'Relying on headphones at full volume. Practise with ordinary laptop speakers as well.', 'Reading ahead only in the breaks. On computer you can glance at the next question while the speaker finishes a point.', 'Changing correct answers in the last two minutes. Use that time to fill blanks and check plurals.'],
-  plan: ['Week 1: Do Paper 1 in practice mode. Study the transcript of every question you missed and find the exact words that gave the answer.', 'Week 2: Work through each question type on this page. Do one part a day.', 'Week 3: Do Paper 2 in exam mode. Practise writing down exact phrases from radio for 15 minutes a day.', 'Week 4: Do Paper 3 in exam mode, then an official sample test. You are ready when you score 35 or more twice in a row.']
 };
 
 const reading = {
-  name: 'Reading', target: 7.0,
-  lead: 'For band 7 you need about 30 correct answers out of 40. Aim for 33 in practice, because papers vary and nerves cost marks.',
+  name: 'Reading',
+  lead: 'For band 8 you need about 35 correct answers out of 40, and for band 7 about 30. Aim for three more than you need in practice, because papers vary and nerves cost marks.',
   facts: [['Length', '60 minutes. There is no extra time to transfer answers'], ['Questions', '40, across three long passages'], ['Texts', 'From books, journals, magazines and newspapers, written for non-specialists'], ['Difficulty', 'Passage 3 is usually the hardest and often gives a writer\'s opinion'], ['Marks', 'One mark each. No marks are taken away for wrong answers'], ['Tools', 'You can highlight text and make notes on screen']],
   basics: [
     ['Divide the hour deliberately', 'Spend about <b>17 minutes on Passage 1, 20 on Passage 2 and 23 on Passage 3</b>. If a question has taken more than 90 seconds, put in your best guess, flag it and go on.'],
@@ -109,11 +108,10 @@ const reading = {
       tips: ['These are quick marks. Do them early.'] }
   ],
   mistakes: ['Reading the whole passage slowly and running out of time for Passage 3.', 'Leaving blanks. Always guess: a one-in-three chance on True, False, Not Given is worth having.', 'Practising only with tests. Read one long article a day (The Conversation, The Guardian long read, New Scientist) and sum up each paragraph in five words.', 'Checking the score and moving on. The learning is in finding out <b>why</b> each wrong answer was wrong.'],
-  plan: ['Week 1: Do Paper 1 in practice mode without worrying about time. Aim for accuracy, and study every explanation.', 'Week 2: Work on your two weakest question types. Read one long article a day.', 'Week 3: Do Paper 2 in exam mode, and note the time when you finish each passage.', 'Week 4: Do Paper 3 in exam mode, then an official sample test. You are ready when you score 32 or more twice in a row.']
 };
 
 const writing = {
-  name: 'Writing', target: 7.0,
+  name: 'Writing',
   lead: 'Writing is the test where strong English speakers most often miss their score. Band 7 needs clear ideas, good organisation and mostly error-free sentences, and those are habits you can build.',
   facts: [['Length', '60 minutes for two tasks'], ['Task 1', 'At least 150 words describing a graph, table, chart, map or process. Spend about 20 minutes'], ['Task 2', 'At least 250 words in an essay. Spend about 40 minutes'], ['Weight', 'Task 2 counts for more than Task 1. It is generally reported as twice as much'], ['Marked on', 'Task achievement or response, coherence and cohesion, vocabulary, and grammar, with equal weight'], ['How', 'Typed, with a word counter on screen. Some centres offer handwriting']],
   basics: [
@@ -174,11 +172,10 @@ const writing = {
     ['Examples', '"Research shows that 80% of people..." (invented)', 'A believable example from your experience or public knowledge'],
     ['Certainty', '"Everyone knows that children always..."', '"Many children tend to...", "In most cases..."']] },
   mistakes: ['Writing fewer than 150 or 250 words. The answer will be marked down for lack of content.', 'Writing far too much. Around 180 and 290 words are enough, and leave time to check.', 'Contractions and chatty words in an essay: don\'t, kids, a lot of stuff.', 'Doing Task 1 for 30 minutes. Task 2 is worth more.', 'Copying the question. Copied wording earns no credit.'],
-  plan: ['Week 1: Write one Task 1 and one Task 2 without a time limit. Compare each with the model answer, one criterion at a time.', 'Week 2: Write two introductions and two overviews a day. They take five minutes each.', 'Week 3: Do two full papers in exam mode. Keep an error log and rewrite every sentence that had a mistake.', 'Week 4: Do two more full papers. Ask a teacher, or an AI assistant with the marking prompt on this site, to mark them.']
 };
 
 const speaking = {
-  name: 'Speaking', target: 8.0,
+  name: 'Speaking',
   lead: 'Band 8 does not mean perfect English or a British accent. It means that you speak at length without strain, explain yourself precisely, make few mistakes and are easy to understand all the way through.',
   facts: [['Length', '11 to 14 minutes, face to face with an examiner, and recorded'], ['Part 1', '4 to 5 minutes. Short questions about you and familiar topics'], ['Part 2', '1 minute to prepare, then speak for 1 to 2 minutes from a card'], ['Part 3', '4 to 5 minutes. A discussion of wider issues linked to Part 2'], ['Marked on', 'Fluency and coherence, vocabulary, grammar, and pronunciation, with equal weight'], ['For teachers', 'This is where classroom experience helps. You already explain things for a living']],
   basics: [
@@ -217,7 +214,6 @@ const speaking = {
     ['Coherence', 'Firstly, secondly, in conclusion', '"The funny thing is...", "Anyway...", "Which is why..."'],
     ['Pronunciation', 'Every word equally strong', 'Key words stressed, small words light']] },
   mistakes: ['Using an idiom that you are not sure about. One wrong idiom is more noticeable than ten plain words.', 'Speaking formally. "I am of the opinion that" sounds odd in conversation. Contractions are correct here.', 'Worrying about the examiner\'s face or about being cut off. They have to keep to time.', 'Practising alone in silence. Speak out loud, and if possible with another person twice a week.'],
-  plan: ['Week 1: Do Tests 1 and 2 and record yourself. Listen back and mark yourself against the band descriptions.', 'Week 2: Prepare your eight stories. Tell each one in two minutes without notes.', 'Week 3: Do Tests 3 and 4. Shadow one model answer a day. Practise Part 3 with a partner.', 'Week 4: Do Tests 5 and 6 without stopping. The day before the exam, speak only English for an hour to warm up.']
 };
 
 export default { listening, reading, writing, speaking };

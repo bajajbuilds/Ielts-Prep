@@ -27,24 +27,27 @@ export function check(text, task, prompt) {
   return out;
 }
 
-export function markingPrompt(set, a1, a2) {
-  const d = (v) => v.kind === 'multi' ? v.items.map(d).join('\n') : v.kind === 'table' ? `${v.title}\n${[v.head, ...v.rows].map((r) => r.join(' | ')).join('\n')}` : v.kind === 'pie' ? v.years.map((y, i) => `${y}: ${v.cats.map((c, k) => `${c} ${v.values[i][k]}%`).join(', ')}`).join('\n') : v.kind === 'process' ? v.steps.map((s, i) => `${i + 1}. ${s.join(': ')}`).join('\n') + `\nLoop: ${v.loop}` : v.kind === 'maps' ? '1990: farmland west of the main road; woodland in the north-east; houses, a school and a shop on the east side; the road ends at the north bank of the river in the south; footbridge. Today: housing estate in the north-west; sports centre and car park in the south-west; railway station in the north-east; school extended; shop now a café; road bridge, and the road continues south.' : v.series.map(([n, x]) => `${n}: ${x.map((q, i) => `${v.x[i]} = ${q}${v.unit}`).join(', ')}`).join('\n');
-  return `You are an experienced IELTS Academic Writing examiner. Mark the two answers below strictly, using the public IELTS Writing band descriptors.
-
-For each task give a band (whole numbers 0-9) for each of the four criteria, with evidence quoted from my text. Then give the task band and the overall Writing band (Task 2 counts double). My target is 7.0. Do not be generous.
-Then list: (1) every grammar, spelling and word-choice error with a correction, (2) the three changes that would raise my score most, (3) my weakest paragraph rewritten at band 8, keeping my ideas.
-
-TASK 1 QUESTION
+/** only: 1 or 2 when just one task was written. */
+export function markingPrompt(set, a1, a2, target, only) {
+  const d = (v) => v.kind === 'multi' ? v.items.map(d).join('\n') : v.kind === 'table' ? `${v.title}\n${[v.head, ...v.rows].map((r) => r.join(' | ')).join('\n')}` : v.kind === 'pie' ? v.years.map((y, i) => `${y}: ${v.cats.map((c, k) => `${c} ${v.values[i][k]}%`).join(', ')}`).join('\n') : v.kind === 'process' ? v.steps.map((s, i) => `${i + 1}. ${s.join(': ')}`).join('\n') + (v.loop ? `\nLoop: ${v.loop}` : '') : v.kind === 'maps' ? '1990: farmland west of the main road; woodland in the north-east; houses, a school and a shop on the east side; the road ends at the north bank of the river in the south; footbridge. Today: housing estate in the north-west; sports centre and car park in the south-west; railway station in the north-east; school extended; shop now a café; road bridge, and the road continues south.' : v.series.map(([n, x]) => `${n}: ${x.map((q, i) => `${v.x[i]} = ${q}${v.unit}`).join(', ')}`).join('\n');
+  const task1 = `TASK 1 QUESTION
 ${set.task1.prompt} Summarise the information by selecting and reporting the main features, and make comparisons where relevant. (At least 150 words)
 DATA
 ${d(set.task1.visual)}
 
 MY TASK 1 ANSWER
-${a1 || '(not attempted)'}
-
-TASK 2 QUESTION
+${a1 || '(not attempted)'}`;
+  const task2 = `TASK 2 QUESTION
 ${set.task2.prompt} ${set.task2.question} (At least 250 words)
 
 MY TASK 2 ANSWER
 ${a2 || '(not attempted)'}`;
+  return `You are an experienced IELTS Academic Writing examiner. Mark ${only ? 'the answer' : 'the two answers'} below strictly, using the public IELTS Writing band descriptors.
+
+For each task give a band (whole numbers 0-9) for each of the four criteria, with evidence quoted from my text. Then give the task band${only ? '' : ' and the overall Writing band (Task 2 counts double)'}. My target is ${target.toFixed(1)}. Do not be generous.
+Then list: (1) every grammar, spelling and word-choice error with a correction, (2) the three changes that would raise my score most, (3) my weakest paragraph rewritten at band 8, keeping my ideas.
+
+${only === 1 ? task1 : only === 2 ? task2 : `${task1}
+
+${task2}`}`;
 }

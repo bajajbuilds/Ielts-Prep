@@ -3,8 +3,11 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import ExamShell, { clock, Confirm, Highlightable, useLeaveWarning, useTimer } from '../components/ExamShell.jsx';
 import { Group } from '../components/Questions.jsx';
 import { loadPaper } from '../lib/content.js';
-import { fmt, isCorrect, mark, NAME, TARGET, toBand } from '../lib/scoring.js';
-import { clearDraft, draft, saveAttempt, saveDraft } from '../lib/store.js';
+import { parseId } from '../lib/mix.js';
+import { targetOf } from '../lib/profile.js';
+import { fmt, isCorrect, mark, NAME, rawFor, toBand } from '../lib/scoring.js';
+import { tipFor } from '../lib/tips.js';
+import { clearDraft, draft, markSeen, saveAttempt, saveDraft } from '../lib/store.js';
 import NotFound from './NotFound.jsx';
 
 const Passage = memo(function Passage({ p, i }) {
@@ -21,21 +24,23 @@ function Transcript({ p }) {
 export default function PaperExam({ kind }) {
   const { id } = useParams(); const [sp] = useSearchParams();
   const [paper, setPaper] = useState(null), [bad, setBad] = useState(false), [run, setRun] = useState(0);
-  useEffect(() => { let on = true; setPaper(null); setBad(false); if (!['1', '2', '3'].includes(id)) return setBad(true); loadPaper(kind, id).then((p) => on && setPaper(p)); return () => { on = false; }; }, [kind, id]);
-  useEffect(() => { document.title = `${NAME[kind]} Paper ${id} | IELTS Prep`; }, [kind, id]);
+  useEffect(() => { let on = true; setPaper(null); setBad(false); if (!parseId(kind, id)) return setBad(true); loadPaper(kind, id).then((p) => on && setPaper(p)); return () => { on = false; }; }, [kind, id]);
+  useEffect(() => { document.title = `${NAME[kind]} exam | IELTS Prep`; }, [kind, id]);
   if (bad) return <NotFound />;
-  if (!paper) return <p className="loading">Loading the paper…</p>;
+  if (!paper) return <p className="loading">Loading the exam…</p>;
   return <Start key={`${kind}${id}${run}`} {...{ kind, paper }} part={+sp.get('part') || 0} again={() => setRun(run + 1)} />;
 }
 
 function Start({ kind, paper, part, again }) {
   const saved = kind === 'reading' ? draft(`reading-${paper.id}`) : null;
-  const [cfg, setCfg] = useState(null);
+  const [cfg, set] = useState(null), ids = paper.id.split('-');
+  const setCfg = (c) => { markSeen(kind, c.parts.map((i) => `${i}:${ids[i]}`)); set(c); };
   if (cfg) return <Run {...{ kind, paper, again }} {...cfg} />;
-  const R = kind === 'reading';
-  return <main className="wrap start"><p className="crumb"><Link to={`/practice/${kind}`}>{NAME[kind]} papers</Link></p>
+  const R = kind === 'reading', one = paper.parts[part - 1];
+  return <main className="wrap start"><p className="crumb"><Link to={`/practice/${kind}`}>{NAME[kind]} exams</Link></p>
     <h1>{paper.title}</h1><p className="lead">{paper.topics}</p>
-    {saved && <div className="notice"><p>You have an unfinished attempt at this paper.</p><button className="btn" onClick={() => setCfg({ ...saved, resume: saved })}>Continue where you stopped</button> <button className="btn ghost" onClick={() => { clearDraft(`reading-${paper.id}`); again(); }}>Discard it</button></div>}
+    {one && <div className="notice"><p>Your practice today: <b>Part {part}: {one.title}</b> ({one.groups.map((g) => g.kind.toLowerCase()).join(', ')})</p><button className="btn" onClick={() => setCfg({ mode: 'practice', parts: [part - 1] })}>Practise this part</button></div>}
+    {saved && <div className="notice"><p>You have an unfinished attempt at this exam.</p><button className="btn" onClick={() => setCfg({ ...saved, resume: saved })}>Continue where you stopped</button> <button className="btn ghost" onClick={() => { clearDraft(`reading-${paper.id}`); again(); }}>Discard it</button></div>}
     <div className="modes">
       <section><h2>Exam mode</h2><ul>{R ? <><li>60 minutes for 40 questions, with a countdown</li><li>The test ends when the time runs out</li></> : <><li>Each recording plays once and cannot be paused</li><li>2 minutes at the end to check your answers</li></>}<li>Answers and your band appear when you finish</li></ul>
         <button className="btn" onClick={() => setCfg({ mode: 'exam', parts: paper.parts.map((_, i) => i) })}>Start the exam</button></section>
@@ -61,7 +66,9 @@ function Run({ kind, paper, mode, parts, resume, again }) {
   useLeaveWarning(!done && Object.keys(ans).length > 0);
 
   useEffect(() => { if (R && full && !done && Object.keys(ans).length) saveDraft(draftId, { mode, parts, ans, flags, cur, time: timer.elapsed }); }, [ans, flags, cur, Math.floor(timer.elapsed / 10), done]);
-  useEffect(() => { if (jump.current) { const el = document.getElementById(`q${jump.current}`); jump.current = null; el?.scrollIntoView({ block: 'center' }); (el?.matches('fieldset') ? el.querySelector('input') : el)?.focus({ preventScroll: true }); } else qbox.current?.scrollTo(0, 0); }, [cur, q]);
+  // go to the top only when the part changes: scrolling on focus would move the answer away from under the pointer
+  useEffect(() => { if (!jump.current) qbox.current?.scrollTo(0, 0); }, [cur]);
+  useEffect(() => { if (jump.current) { const el = document.getElementById(`q${jump.current}`); jump.current = null; el?.scrollIntoView({ block: 'center' }); (el?.matches('fieldset') ? el.querySelector('input') : el)?.focus({ preventScroll: true }); } }, [cur, q]);
   useEffect(() => { if (audio.current) audio.current.volume = vol; }, [vol, cur]);
 
   const result = mark(paper, ans, parts), band = full ? toBand(kind, result.score) : null;
@@ -73,7 +80,7 @@ function Run({ kind, paper, mode, parts, resume, again }) {
   const nums = (p) => p.groups.flatMap((g) => Array.from({ length: g.n[1] - g.n[0] + 1 }, (_, k) => g.n[0] + k));
   const blanks = parts.flatMap((i) => nums(paper.parts[i])).filter((n) => !ans[n]).length;
   const focus = useCallback((n) => setQ({ n, quiet: true }), []);
-  const src = (i) => `/audio/listening/${paper.id}-${i + 1}.mp3`;
+  const src = (i) => paper.parts[i].src;
 
   if (done && view === 'result') return <Results {...{ kind, paper, result, band, full, parts, again, ans }} open={() => setView('text')} />;
 
@@ -98,7 +105,7 @@ function Run({ kind, paper, mode, parts, resume, again }) {
       {R && <div className="pane text" tabIndex="0" aria-label="Passage">{parts.map((i) => <div key={i} hidden={i !== cur}><Passage p={paper.parts[i]} i={i} /></div>)}</div>}
       {left && <div className="pane text" tabIndex="0" aria-label="Transcript">{left}</div>}
       <div className="pane qs" ref={qbox}><div className="qin"><h2 className="ptitle">Part {cur + 1}{!R && `: ${part.title}`}</h2>
-        {part.groups.map((g) => <Group key={g.n[0]} {...{ g, part, answers: ans, set, show, focus }} />)}
+        {part.groups.map((g) => <Group key={g.n[0]} {...{ g, part, answers: ans, set, show, focus }} tip={exam && !done ? null : tipFor(kind, g.kind)} />)}
         <div className="row end">{!exam && !show && <button type="button" className="btn" onClick={() => { setChecked({ ...checked, [cur]: true }); qbox.current.scrollTo(0, 0); }}>Check Part {cur + 1}</button>}
           {checked[cur] && !done && <p><b>{mark(paper, ans, [cur]).score} out of {mark(paper, ans, [cur]).total}</b> in this part.</p>}
           {parts.indexOf(cur) < parts.length - 1 && <button type="button" className="btn ghost" onClick={() => setCur(parts[parts.indexOf(cur) + 1])}>Next part</button>}</div>
@@ -108,14 +115,14 @@ function Run({ kind, paper, mode, parts, resume, again }) {
 }
 
 function Results({ kind, paper, result, band, full, parts, open, again, ans }) {
-  const need = TARGET[kind], raw = kind === 'listening' ? 35 : 30;
+  const need = targetOf(kind), raw = rawFor(kind, need);
   const kinds = Object.entries(result.byKind).sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total);
-  return <main className="wrap results"><p className="crumb"><Link to={`/practice/${kind}`}>{NAME[kind]} papers</Link></p><h1>{paper.title}: your result</h1>
+  return <main className="wrap results"><p className="crumb"><Link to={`/practice/${kind}`}>{NAME[kind]} exams</Link></p><h1>{paper.title}: your result</h1>
     <div className="score"><div><b>{result.score}</b><span>out of {result.total}</span></div>{full && <div><b>{fmt(band)}</b><span>estimated band</span></div>}
-      <p className={full && band >= need ? 'pen good' : 'pen'}>{!full ? `This was one part. Finish a whole paper to get a band.` : band >= need ? `That meets the VIT requirement of ${fmt(need)}. Do it again on a new paper to be sure.` : `The VIT requirement is ${fmt(need)}, usually about ${raw} correct. You need ${raw - result.score} more.`}</p></div>
+      <p className={full && band >= need ? 'pen good' : 'pen'}>{!full ? `This was one part. Finish a whole exam to get a band.` : band >= need ? `That meets your target of ${fmt(need)}. Do it again on a new exam to be sure.` : `Your target is ${fmt(need)}, usually about ${raw} correct. You need ${raw - result.score} more.`}</p></div>
     <h2>By question type</h2><p>Your weakest types are at the top.</p>
-    <table className="data kinds"><thead><tr><th>Question type</th><th>Correct</th><th><span className="sr">Share</span></th></tr></thead><tbody>{kinds.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v.right}/{v.total}</td><td><i className="meter"><i style={{ width: `${(v.right / v.total) * 100}%` }} /></i></td></tr>)}</tbody></table>
-    <h2>Review every answer</h2><p>Go back through the paper with the correct answers, the reasons{kind === 'listening' ? ' and the transcript' : ''}. This is where most of the improvement happens.</p>
-    <div className="row"><button className="btn" onClick={open}>Review my answers</button><Link className="btn ghost" to={`/learn/${kind}`}>Read the {kind} tips</Link><button className="btn ghost" onClick={again}>Try again</button></div>
+    <div className="scroll"><table className="data kinds"><thead><tr><th>Question type</th><th>Correct</th><th><span className="sr">Share</span></th><th>Improve it</th></tr></thead><tbody>{kinds.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v.right}/{v.total}</td><td><i className="meter"><i style={{ width: `${(v.right / v.total) * 100}%` }} /></i></td><td>{v.right < v.total && tipFor(kind, k) && <Link to={tipFor(kind, k).to}>How to answer these</Link>}</td></tr>)}</tbody></table></div>
+    <h2>Review every answer</h2><p>Go back through the exam with the correct answers, the reasons{kind === 'listening' ? ' and the transcript' : ''}. This is where most of the improvement happens.</p>
+    <div className="row"><button className="btn" onClick={open}>Review my answers</button><Link className="btn ghost" to={`/practice/${kind}/new`}>Take a new exam</Link><button className="link" onClick={again}>Do this one again</button></div>
   </main>;
 }

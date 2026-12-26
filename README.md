@@ -1,11 +1,20 @@
 # IELTS Prep
 
-IELTS Academic practice for teachers who need Listening 8, Reading 7, Writing 7 and Speaking 8 (the Victorian Institute of Teaching requirement).
+IELTS Academic practice for anyone who needs a high score: a different exam every time, a study plan for the exam date, and tricks and templates for every question type.
 
-- `src/content/` holds the papers, model answers and tips. All of it is original.
+- `src/content/` holds the exams, sample answers and tips. All of it is original.
 - `npm run dev` starts the site. `npm run build` builds it. Vercel deploys every push to `main`.
-- `npm run check` checks numbering, answer keys, word limits, and that every answer is in its passage or recording.
-- Results and drafts are stored in the visitor's browser. There is no server or database.
+- `npm run check` checks numbering, answer keys, word limits, recordings, and that every answer is in its passage or recording.
+
+## How exams are mixed
+
+`src/lib/mix.js` takes each part from a different exam. The address says which: `/practice/reading/4-2-6` is passage 1 of exam 4, passage 2 of exam 2 and passage 3 of exam 6. Parts the person has not seen come first, then harder ones (`level: 3`), then their weak question types. After adding or changing content, run `node scripts/build-index.mjs`.
+
+## Accounts and plans
+
+`src/lib/plan.js` makes the plan from a profile. It works in the browser alone. With an email address, `api/account.js` stores the profile and results in Upstash Redis and emails the plan through Gmail. There are no passwords: the link in the email is the key, and only a hash of it is stored. Accounts that are never opened are deleted after 7 days, others 400 days after the last use.
+
+Settings in Vercel: `KV_REST_API_URL` and `KV_REST_API_TOKEN` (added by the Upstash integration), `GMAIL_ADDRESS`, and a Gmail app password in `GMAIL_APP_PASSWORD` or `GMAIL_USER`.
 
 ## Changing the audio
 

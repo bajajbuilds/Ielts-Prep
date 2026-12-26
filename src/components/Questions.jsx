@@ -1,5 +1,6 @@
 import { useMemo, createElement } from 'react';
 import { MAPS, EastgateDiagram } from './Visuals.jsx';
+import { Hint } from './Tip.jsx';
 import { isCorrect } from '../lib/scoring.js';
 
 const range = ([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -34,7 +35,7 @@ const HOW = {
   yn: 'Do the following statements agree with the views of the writer? Choose YES if the statement agrees, NO if it contradicts the writer, or NOT GIVEN if it is impossible to say what the writer thinks about this.'
 };
 
-export function Group({ g, part, answers, set, show, focus }) {
+export function Group({ g, part, answers, set, show, focus, tip }) {
   const ns = range(g.n);
   const Map = g.map && MAPS[g.map];
   const p = { part, answers };
@@ -46,6 +47,7 @@ export function Group({ g, part, answers, set, show, focus }) {
     {g.t === 'multi' && <p className="instr">Choose <b>TWO</b> correct answers.</p>}
     {(g.t === 'tf' || g.t === 'yn') && <p className="instr">{HOW[g.t]}</p>}
     {g.instr && <p className="instr">{g.instr}</p>}
+    <Hint tip={tip} />
     {g.title && <h4 className="gtitle">{g.title}</h4>}
 
     {g.diagram === 'eastgate' && <div className="map"><EastgateDiagram /></div>}
