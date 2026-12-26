@@ -18,6 +18,10 @@ Settings in Vercel: `KV_REST_API_URL` and `KV_REST_API_TOKEN` (added by the Upst
 
 Two Vercel projects deploy this repository. `ielts-prep-4hl2` has the database and email settings, so the other address, `ielts-prep-kohl.vercel.app`, redirects to it (see `vercel.json`).
 
+## App
+
+The site can be installed (`public/manifest.webmanifest`, `public/sw.js`). The page `/app` explains how. Pages opened before work offline, recordings do not.
+
 ## Changing the audio
 
 Recordings are in `public/audio`, made with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0). After editing a script, delete its MP3 and run:

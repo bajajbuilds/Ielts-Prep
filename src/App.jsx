@@ -14,6 +14,7 @@ const Learn = page(() => import('./pages/Learn.jsx'));
 const LearnModule = page(() => import('./pages/LearnModule.jsx'));
 const Start = page(() => import('./pages/Start.jsx'));
 const Plan = page(() => import('./pages/Plan.jsx'));
+const GetApp = page(() => import('./pages/GetApp.jsx'));
 const templates = () => import('./pages/Templates.jsx');
 const WritingTemplates = page(templates, 'WritingTemplates'), WritingSamples = page(templates, 'WritingSamples'), SpeakingTemplates = page(templates, 'SpeakingTemplates');
 
@@ -21,7 +22,7 @@ function Layout() {
   return <><a className="skip" href="#main">Skip to content</a>
     <header className="site"><Link to="/" className="brand">IELTS Prep</Link><nav aria-label="Main"><NavLink to="/practice">Practise</NavLink><NavLink to="/learn">Learn</NavLink><NavLink to="/plan">My plan</NavLink><NavLink to="/progress">Progress</NavLink><NavLink to="/scores">Scores</NavLink></nav></header>
     <div id="main"><Suspense fallback={<p className="loading">Loading…</p>}><Outlet /></Suspense></div>
-    <footer className="site"><p>This site covers IELTS Academic. All practice exams, sample answers and explanations are original and were written for this site to match the published format. Researchers quoted in some reading passages are invented. Bands are estimates.</p><p>This is an independent study site. It is not connected with or approved by IELTS, the British Council, IDP or Cambridge.</p></footer></>;
+    <footer className="site"><p><Link to="/app">Get the app</Link></p><p>This site covers IELTS Academic. All practice exams, sample answers and explanations are original and were written for this site to match the published format. Researchers quoted in some reading passages are invented. Bands are estimates.</p><p>This is an independent study site. It is not connected with or approved by IELTS, the British Council, IDP or Cambridge.</p></footer></>;
 }
 
 function Exam({ m }) {
@@ -34,7 +35,7 @@ export default function App() {
   const { pathname, hash } = useLocation();
   useEffect(() => { if (!hash) scrollTo(0, 0); }, [pathname]);
   return <Routes><Route element={<Layout />}>
-    <Route index element={<Home />} /><Route path="start" element={<Start />} /><Route path="plan" element={<Plan />} />
+    <Route index element={<Home />} /><Route path="start" element={<Start />} /><Route path="plan" element={<Plan />} /><Route path="app" element={<GetApp />} />
     <Route path="practice" element={<Practice />} /><Route path="practice/:module" element={<ModulePage />} />
     {['listening', 'reading', 'writing', 'speaking'].map((m) => <Route key={m} path={`practice/${m}/:id`} element={<Exam key={m} m={m} />} />)}
     <Route path="learn" element={<Learn />} /><Route path="learn/:module" element={<LearnModule />} />

@@ -4,7 +4,7 @@ import { Tasks, useDone } from '../components/Day.jsx';
 import { Confirm } from '../components/ExamShell.jsx';
 import { daysBetween, makePlan, niceDate } from '../lib/plan.js';
 import People from '../components/People.jsx';
-import { api, person, setProfile, useLinkState, useProfile } from '../lib/profile.js';
+import { api, person, setProfile, signIn, useLinkState, useProfile } from '../lib/profile.js';
 import { fmt, MODULES, NAME } from '../lib/scoring.js';
 import { latestBand } from '../lib/store.js';
 import { newSeed, today } from '../lib/today.js';
@@ -14,8 +14,16 @@ export default function PlanPage() {
   useEffect(() => { document.title = 'My plan | IELTS Prep'; }, []);
   if (link === 'loading') return <p className="loading">Opening your plan…</p>;
   const problem = link === 'gone' ? 'That link has expired, or the account was deleted. Links that are never opened stop working after 7 days.' : link === 'error' ? 'Your saved plan could not be loaded just now. Please open the link in your email again in a minute.' : null;
-  if (!p) return <main className="wrap"><h1>My plan</h1>{problem && <p className="notice">{problem}</p>}<p className="lead">Tell us your exam date and the score you need. You get a day-by-day plan with exams chosen for your level.</p><div className="row"><Link className="btn" to="/start">Make my study plan</Link></div><p className="fine">Already have one? Open the link in the email with your plan.</p><People /></main>;
+  if (!p) return <main className="wrap"><h1>My plan</h1>{problem && <p className="notice">{problem}</p>}<p className="lead">Tell us your exam date and the score you need. You get a day-by-day plan with exams chosen for your level.</p><div className="row"><Link className="btn" to="/start">Make my study plan</Link></div><OpenLink /><People /></main>;
   return <Mine key={`${person()}${p.seed}`} p={p} problem={problem} />;
+}
+
+/** An installed app does not receive links from the email, so the link can be pasted here. */
+function OpenLink() {
+  const [text, setText] = useState(''), [bad, setBad] = useState(false);
+  return <form className="openlink" onSubmit={(e) => { e.preventDefault(); const m = text.match(/#k=([A-Za-z0-9_-]{22,64})/); if (m) signIn(m[1]); else setBad(true); }}><h2>Already have a plan?</h2>
+    <label className="field"><b>Paste the link from your email</b><span>Press and hold the "Open my plan" button in the email, and copy the link.</span><input type="text" value={text} autoComplete="off" onChange={(e) => { setText(e.target.value); setBad(false); }} /></label>
+    {bad && <p className="pen" role="alert">That is not a plan link. Copy the whole link from the "Open my plan" button.</p>}<button className="btn ghost">Open my plan</button></form>;
 }
 
 function Mine({ p, problem }) {

@@ -19,7 +19,7 @@ export default function Home() {
   useEffect(() => { document.title = 'IELTS Prep: practice exams, tips and a study plan'; }, []);
   return <main><section className="wrap hero"><h1>Prepare for IELTS with a <mark>different</mark> exam every time</h1>
     <p className="lead">For anyone taking IELTS Academic, whether for university, work or a visa. Practise all four skills with hard, realistic exams, see your band, and follow a plan built around your exam date and the score you need.</p>
-    <div className="row"><Link className="btn big" to={p ? '/plan' : '/start'}>{p ? 'Open my plan' : 'Make my study plan'}</Link><Link className="btn ghost big" to="/practice">Take an exam now</Link></div></section>
+    <div className="row"><Link className="btn big" to={p ? '/plan' : '/start'}>{p ? 'Open my plan' : 'Make my study plan'}</Link><Link className="btn ghost big" to="/practice">Take an exam now</Link></div><p><Link to="/app">Get it as an app on your phone or computer</Link></p></section>
     {p && <Mine key={`${person()}${p.seed}`} p={p} />}
     <section className="wrap"><h2>Where you are now</h2><p>The highlighted part of each line is your target. Your latest result appears on it after each full exam.</p><BandLine /></section>
     <section className="band-alt"><div className="wrap two-col"><div><h2>Practise like the real test</h2><p>The screen has a countdown, question numbers along the bottom, flags, and highlighting in the passage. Recordings play once in exam mode.</p>
