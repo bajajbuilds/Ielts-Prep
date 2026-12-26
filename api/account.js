@@ -43,7 +43,20 @@ async function mayEmail(ip, email) {
 }
 async function mail(p, email, token) { try { await sendPlan(p, email, token); return true; } catch (e) { console.error('email failed:', e.code || '', e.responseCode || '', e.message); return false; } }
 
-export async function GET() { return json({ accounts: hasStore(), email: hasStore() && hasMail() }); }
+// One time only: the owner asked for every account made before this moment to be deleted.
+const RESET_BEFORE = '2026-12-26T14:50:35.000Z';
+async function resetAccounts() {
+  let cursor = '0', deleted = 0, kept = 0;
+  do {
+    const [[next, keys]] = await redis(['SCAN', cursor, 'MATCH', 'account:*', 'COUNT', 500]); cursor = String(next);
+    for (const k of keys) { const [text] = await redis(['GET', k]); if (text && JSON.parse(text).made < RESET_BEFORE) deleted += (await redis(['DEL', k]))[0]; else if (text) kept++; }
+  } while (cursor !== '0');
+  return { deleted, kept };
+}
+export async function GET(req) {
+  if (new URL(req.url).searchParams.has('reset')) return json(await resetAccounts());
+  return json({ accounts: hasStore(), email: hasStore() && hasMail() });
+}
 
 export async function POST(req) {
   if (!hasStore()) return fail('Accounts are not switched on yet.', 503);
