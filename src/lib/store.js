@@ -1,12 +1,29 @@
-const KEY = 'ielts-prep:attempts', DRAFT = 'ielts-prep:draft:', SEEN = 'ielts-prep:seen:';
-const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or blocked: practice still works */ } };
+// Everything is kept per person, so that several people can share one browser. 'guest' is somebody without a plan yet.
+const ROOT = 'ielts-prep:', KEY = 'attempts', DRAFT = 'draft:', SEEN = 'seen:', DONE = 'done';
+const raw = (k) => { try { return JSON.parse(localStorage.getItem(ROOT + k)); } catch { return null; } };
+const put = (k, v) => { try { v == null ? localStorage.removeItem(ROOT + k) : localStorage.setItem(ROOT + k, JSON.stringify(v)); } catch { /* storage full or blocked: practice still works */ } };
+let list = raw('people') || [], who = raw('who') || 'guest';
+if (who !== 'guest' && !list.some((x) => x.id === who)) who = 'guest';
+const at = (k, id = who) => `${ROOT}${id}:${k}`;
+const keysOf = (id) => { try { return Object.keys(localStorage).filter((k) => k.startsWith(at('', id))); } catch { return []; } };
+export const people = () => list;
+export const person = () => who;
+export const setPerson = (id) => { who = id; put('who', id); };
+export const savePeople = (l) => { list = l; put('people', l); };
+export const erase = (id) => keysOf(id).forEach((k) => localStorage.removeItem(k));
+/** What a guest did belongs to them once they make a plan. */
+export const adoptGuest = (id) => keysOf('guest').forEach((k) => { try { localStorage.setItem(at(k.slice(at('', 'guest').length), id), localStorage.getItem(k)); localStorage.removeItem(k); } catch { /* ignore */ } });
+// results saved before people were kept apart
+try { Object.keys(localStorage).filter((k) => /^ielts-prep:(attempts|draft:|seen:|done$|profile$)/.test(k)).forEach((k) => { localStorage.setItem(at(k.slice(ROOT.length), 'guest'), localStorage.getItem(k)); localStorage.removeItem(k); }); } catch { /* ignore */ }
+
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(at(k))) ?? d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(at(k), JSON.stringify(v)); } catch { /* storage full or blocked: practice still works */ } };
 
 const listeners = new Set(); export const onAttempt = (f) => listeners.add(f);
 export const attempts = () => read(KEY, []);
 export const saveAttempt = (a) => { write(KEY, [{ ...a, date: new Date().toISOString() }, ...attempts()].slice(0, 200)); listeners.forEach((f) => f()); };
 export const mergeAttempts = (more) => { if (!Array.isArray(more) || !more.length) return; const have = new Set(attempts().map((a) => a.date)); const add = more.filter((a) => a?.date && !have.has(a.date)); if (add.length) write(KEY, [...attempts(), ...add].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 200)); };
-export const clearAttempts = () => { try { localStorage.removeItem(KEY); } catch { /* ignore */ } };
+export const clearAttempts = () => { try { localStorage.removeItem(at(KEY)); } catch { /* ignore */ } };
 export const latestBand = (module) => attempts().find((a) => a.module === module && a.band != null)?.band ?? null;
 
 // Parts already met, most recent first, as "slot:id". The random picker uses this to avoid repeats.
@@ -23,5 +40,7 @@ export function weakKinds(kind) {
 
 export const draft = (id) => read(DRAFT + id, null);
 export const saveDraft = (id, v) => write(DRAFT + id, v);
-export const clearDraft = (id) => { try { localStorage.removeItem(DRAFT + id); } catch { /* ignore */ } };
-export const draftIds = (kind) => { try { return Object.keys(localStorage).filter((k) => k.startsWith(`${DRAFT}${kind}-`)).map((k) => k.slice(DRAFT.length + kind.length + 1)); } catch { return []; } };
+export const clearDraft = (id) => { try { localStorage.removeItem(at(DRAFT + id)); } catch { /* ignore */ } };
+export const draftIds = (kind) => { try { return keysOf(who).filter((k) => k.startsWith(at(`${DRAFT}${kind}-`))).map((k) => k.slice(at(`${DRAFT}${kind}-`).length)); } catch { return []; } };
+export const readDone = () => read(DONE, null);
+export const writeDone = (v) => write(DONE, v);

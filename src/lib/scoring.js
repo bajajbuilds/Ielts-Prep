@@ -4,8 +4,6 @@ const R = [[39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], 
 export const bandTable = { listening: L, reading: R };
 export const toBand = (kind, raw) => (bandTable[kind].find(([m]) => raw >= m) || [0, 0])[1];
 
-// The Victorian Institute of Teaching requirement, shown on the Scores page and offered as a target.
-export const VIT = { listening: 8, reading: 7, writing: 7, speaking: 8 };
 export const MODULES = ['listening', 'reading', 'writing', 'speaking'];
 export const NAME = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };
 

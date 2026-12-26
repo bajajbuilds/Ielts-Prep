@@ -58,7 +58,7 @@ function Interview({ set, list, stream, showQ, wantText, mic, finish }) {
     if (item && stream) {
       try { const chunks = [], r = new MediaRecorder(stream); r.ondataavailable = (e) => chunks.push(e.data); r.onstop = () => { item.url = URL.createObjectURL(new Blob(chunks, { type: r.mimeType })); item.ready?.(); }; r.start(); rec.current = r; } catch { rec.current = null; }
     }
-    if (item && wantText && Rec) { try { const r = new Rec(); r.lang = 'en-AU'; r.continuous = true; r.onresult = (e) => { item.said = [...e.results].map((x) => x[0].transcript).join(' ').trim(); }; r.onend = () => { if (!stopped) try { r.start(); } catch { /* ended */ } }; r.start(); sr.current = r; } catch { /* not available */ } }
+    if (item && wantText && Rec) { try { const r = new Rec(); r.lang = /^en/.test(navigator.language) ? navigator.language : 'en-GB'; r.continuous = true; r.onresult = (e) => { item.said = [...e.results].map((x) => x[0].transcript).join(' ').trim(); }; r.onend = () => { if (!stopped) try { r.start(); } catch { /* ended */ } }; r.start(); sr.current = r; } catch { /* not available */ } }
     const id = setInterval(() => { const e = (Date.now() - t0) / 1000; setT(e); if (e >= s.max) next(); }, 250);
     return () => { stopped = true; clearInterval(id); if (item) { item.secs = Math.round((Date.now() - t0) / 1000); out.current.push(item); } if (rec.current?.state === 'recording') { const r = rec.current; item.wait = new Promise((ok) => { item.ready = ok; }); r.stop(); } rec.current = null; try { sr.current?.stop(); } catch { /* ignore */ } sr.current = null; };
   }, [state, i]);

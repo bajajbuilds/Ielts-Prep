@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, apiStatus, DEFAULT_TARGET, setProfile, useProfile } from '../lib/profile.js';
-import { fmt, MODULES, NAME, VIT } from '../lib/scoring.js';
+import { api, apiStatus, DEFAULT_TARGET, person, setProfile, switchPerson, useProfile } from '../lib/profile.js';
+import { fmt, MODULES, NAME } from '../lib/scoring.js';
 import { newSeed, today } from '../lib/today.js';
 
 const GOALS = [5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9], PAST = [3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
@@ -11,7 +11,9 @@ function Bands({ value, set, list }) {
   return <div className="calc">{MODULES.map((m) => <label key={m}>{NAME[m]}<select value={value[m]} onChange={(e) => set({ ...value, [m]: +e.target.value })}>{list.map((b) => <option key={b} value={b}>{fmt(b)}</option>)}</select></label>)}</div>;
 }
 
-export default function Start() {
+export default function Start() { useProfile(); return <Form key={person()} />; }
+
+function Form() {
   const old = useProfile(), nav = useNavigate();
   const [name, setName] = useState(old?.name || ''), [exam, setExam] = useState(old?.exam || ''), [target, setTarget] = useState(old?.target || all(DEFAULT_TARGET));
   const [taken, setTaken] = useState(old ? (old.prev ? 'yes' : 'no') : ''), [prev, setPrev] = useState(old?.prev || all(6.5)), [email, setEmail] = useState(old?.email || '');
@@ -33,12 +35,13 @@ export default function Start() {
     } catch (x) { setErr(x.message); setBusy(false); }
   }
 
-  return <main className="wrap form"><h1>{old ? 'Change my plan' : 'Make my study plan'}</h1><p className="lead">Five short questions. You get a plan for the days you have, with exams chosen for your level.</p>
+  return <main className="wrap form"><h1>{old ? `Change ${old.name}'s plan` : 'Make my study plan'}</h1><p className="lead">Five short questions. You get a plan for the days you have, with exams chosen for your level.</p>
+    {old && <p>Making a plan for somebody else? <button type="button" className="link" onClick={() => switchPerson(null)}>Add another person</button></p>}
     <form onSubmit={submit} noValidate>
       <label className="field"><b>Your first name</b><input type="text" value={name} maxLength="30" autoComplete="given-name" onChange={(e) => setName(e.target.value)} /></label>
       <label className="field"><b>When is your exam?</b><span>Leave this empty if you have not booked yet.</span><input type="date" value={exam} min={today()} onChange={(e) => setExam(e.target.value)} /></label>
-      <fieldset><legend>What score do you need?</legend><p>If you are not sure, keep 8.0.</p>
-        <div className="picks">{[6.5, 7, 7.5, 8, 8.5].map((b) => <button type="button" key={b} aria-pressed={same === b} onClick={() => setTarget(all(b))}>{fmt(b)} in each</button>)}<button type="button" aria-pressed={MODULES.every((m) => target[m] === VIT[m])} onClick={() => setTarget({ ...VIT })}>Teaching in Victoria</button></div>
+      <fieldset><legend>What score do you need?</legend><p>Your university, employer or visa page will say. If you are not sure, keep 8.0.</p>
+        <div className="picks">{[6.5, 7, 7.5, 8, 8.5].map((b) => <button type="button" key={b} aria-pressed={same === b} onClick={() => setTarget(all(b))}>{fmt(b)} in each</button>)}</div>
         <Bands value={target} set={setTarget} list={GOALS} /></fieldset>
       <fieldset><legend>Have you had an IELTS score before?</legend><p>A practice test counts too. It shows where you need the most work.</p>
         <label className="opt"><input type="radio" name="taken" checked={taken === 'yes'} onChange={() => setTaken('yes')} /> Yes</label><label className="opt"><input type="radio" name="taken" checked={taken === 'no'} onChange={() => setTaken('no')} /> No, the plan should start with a test of my level</label>

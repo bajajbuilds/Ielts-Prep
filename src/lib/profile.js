@@ -1,19 +1,31 @@
 // The person's profile, kept in this browser and, if they gave an email address, on the server too.
 import { useSyncExternalStore } from 'react';
-import { attempts, mergeAttempts, onAttempt } from './store.js';
+import { adoptGuest, attempts, erase, mergeAttempts, onAttempt, people, person, readDone, savePeople, setPerson, writeDone } from './store.js';
+import { newSeed } from './today.js';
 
-const KEY = 'ielts-prep:profile', DONE = 'ielts-prep:done';
 export const DEFAULT_TARGET = 8;
-const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-let cur = read(KEY); const subs = new Set();
-const tell = () => subs.forEach((f) => f());
-export const profile = () => cur;
-export function setProfile(p) { cur = p; try { p ? localStorage.setItem(KEY, JSON.stringify(p)) : localStorage.removeItem(KEY); } catch { /* storage blocked: it still works until the tab closes */ } tell(); }
-export const useProfile = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, profile);
-export const targetOf = (m) => cur?.target?.[m] ?? DEFAULT_TARGET;
+export { people, person };
+const subs = new Set(), tell = () => subs.forEach((f) => f());
+const watch = (f) => { subs.add(f); return () => subs.delete(f); };
+export const profile = () => people().find((x) => x.id === person())?.profile ?? null;
+const newId = () => `p${newSeed().toString(36)}`;
+/** Saves the current person's profile. A guest becomes a person. null removes the person and everything they saved in this browser. */
+export function setProfile(p) {
+  let id = person();
+  if (!p) { erase(id); savePeople(people().filter((x) => x.id !== id)); setPerson(people()[0]?.id || 'guest'); return tell(); }
+  if (id === 'guest') { id = newId(); adoptGuest(id); savePeople([...people(), { id, profile: p }]); setPerson(id); }
+  else savePeople(people().map((x) => (x.id === id ? { id, profile: p } : x)));
+  tell();
+}
+// a plan saved before people were kept apart
+try { const k = 'ielts-prep:guest:profile', old = JSON.parse(localStorage.getItem(k)); localStorage.removeItem(k); if (old?.name) setProfile(old); } catch { /* ignore */ }
+/** null starts with a clean page for somebody new. */
+export function switchPerson(id) { if (!id) erase('guest'); setPerson(id || 'guest'); tell(); syncResults(); }
+export const useProfile = () => useSyncExternalStore(watch, profile);
+export const targetOf = (m) => profile()?.target?.[m] ?? DEFAULT_TARGET;
 
-export const doneTasks = () => { const d = read(DONE); return d && d.seed === cur?.seed ? d.keys : {}; };
-export const setDone = (keys) => { try { localStorage.setItem(DONE, JSON.stringify({ seed: cur?.seed, keys })); } catch { /* ignore */ } };
+export const doneTasks = () => { const d = readDone(); return d && d.seed === profile()?.seed ? d.keys : {}; };
+export const setDone = (keys) => writeDone({ seed: profile()?.seed, keys });
 
 export async function api(body) {
   const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -23,7 +35,13 @@ let st; export const apiStatus = () => (st ||= fetch('/api/account').then((r) =>
 
 const small = (a) => ({ module: a.module, id: a.id, mode: a.mode, part: a.part, score: a.score, total: a.total, band: a.band, self: a.self, minutes: a.minutes, date: a.date, byKind: a.byKind });
 let timer;
-export function syncResults() { if (!cur?.token) return; clearTimeout(timer); timer = setTimeout(() => api({ action: 'results', token: cur.token, results: attempts().slice(0, 100).map(small) }).then((r) => mergeAttempts(r.results)).catch(() => { /* try again next time */ }), 400); }
+export function syncResults() {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const id = person(), token = profile()?.token; if (!token) return;
+    try { const r = await api({ action: 'results', token, results: attempts().slice(0, 100).map(small) }); if (person() === id) mergeAttempts(r.results); } catch { /* try again next time */ }
+  }, 400);
+}
 onAttempt(syncResults);
 
 // A personal link ends in #k=<token>. Take it out of the address bar at once, then load the account.
@@ -35,7 +53,13 @@ export function openPersonalLink() {
 export let linkState = null;
 export async function signIn(token) {
   linkState = 'loading'; tell();
-  try { const r = await api({ action: 'get', token }); linkState = null; setProfile({ ...r.profile, token }); mergeAttempts(r.results); syncResults(); }
-  catch (e) { linkState = e.status === 404 ? 'gone' : 'error'; tell(); }
+  try {
+    const r = await api({ action: 'get', token }), p = { ...r.profile, token };
+    // the same account, or the plan that was just made in this browser and is now confirmed by its link; otherwise somebody new
+    const mine = people().find((x) => x.profile.token === token) || people().find((x) => !x.profile.token && x.profile.seed === p.seed && x.profile.email === p.email);
+    if (mine) { savePeople(people().map((x) => (x === mine ? { id: mine.id, profile: p } : x))); setPerson(mine.id); }
+    else { const id = newId(); savePeople([...people(), { id, profile: p }]); setPerson(id); }
+    linkState = null; mergeAttempts(r.results); tell(); syncResults();
+  } catch (e) { linkState = e.status === 404 ? 'gone' : 'error'; tell(); }
 }
-export const useLinkState = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => linkState);
+export const useLinkState = () => useSyncExternalStore(watch, () => linkState);

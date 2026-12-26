@@ -12,7 +12,7 @@ IELTS Academic practice for anyone who needs a high score: a different exam ever
 
 ## Accounts and plans
 
-`src/lib/plan.js` makes the plan from a profile. It works in the browser alone. With an email address, `api/account.js` stores the profile and results in Upstash Redis and emails the plan through Gmail. There are no passwords: the link in the email is the key, and only a hash of it is stored. Accounts that are never opened are deleted after 7 days, others 400 days after the last use.
+`src/lib/plan.js` makes the plan from a profile. It works in the browser alone. With an email address, `api/account.js` stores the profile and results in Upstash Redis and emails the plan through Gmail. There are no passwords: the link in the email is the key, and only a hash of it is stored. Accounts that are never opened are deleted after 7 days, others 400 days after the last use. Several people can share a browser: `src/lib/store.js` keeps each person's plan and results apart.
 
 Settings in Vercel: `KV_REST_API_URL` and `KV_REST_API_TOKEN` (added by the Upstash integration), `GMAIL_ADDRESS`, and a Gmail app password in `GMAIL_APP_PASSWORD` or `GMAIL_USER`.
 
