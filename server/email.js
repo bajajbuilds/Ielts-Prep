@@ -5,7 +5,7 @@ import { makePlan, NAMES, niceDate } from '../src/lib/plan.js';
 const address = () => [process.env.GMAIL_ADDRESS, process.env.GMAIL_USER].map((x) => (x || '').trim()).find((x) => x.includes('@'));
 const password = () => [process.env.GMAIL_APP_PASSWORD, process.env.GMAIL_USER].map((x) => (x || '').replace(/\s/g, '')).find((x) => /^[a-z]{16}$/i.test(x));
 export const hasMail = () => !!(address() && password());
-export const site = () => process.env.SITE_URL || `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'ielts-prep-kohl.vercel.app'}`;
+export const site = () => process.env.SITE_URL || `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'ielts-prep-4hl2.vercel.app'}`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const INK = '#14213d', SOFT = '#5a6478', BLUE = '#1f5fbf', RULE = '#dfe4ee';
 
