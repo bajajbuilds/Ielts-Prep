@@ -2,6 +2,12 @@
 const ROOT = 'ielts-prep:', KEY = 'attempts', DRAFT = 'draft:', SEEN = 'seen:', DONE = 'done';
 const raw = (k) => { try { return JSON.parse(localStorage.getItem(ROOT + k)); } catch { return null; } };
 const put = (k, v) => { try { v == null ? localStorage.removeItem(ROOT + k) : localStorage.setItem(ROOT + k, JSON.stringify(v)); } catch { /* storage full or blocked: practice still works */ } };
+// All profiles were deleted on this date at the owner's request. A browser that still holds older ones forgets them once.
+const RESET = '2026-12-27';
+if (raw('reset') !== RESET) {
+  try { for (const x of raw('people') || []) Object.keys(localStorage).filter((k) => k.startsWith(`${ROOT}${x.id}:`)).forEach((k) => localStorage.removeItem(k)); ['people', 'who', 'profile', 'done', 'guest:profile', 'guest:done'].forEach((k) => localStorage.removeItem(ROOT + k)); } catch { /* storage blocked */ }
+  put('reset', RESET);
+}
 let list = raw('people') || [], who = raw('who') || 'guest';
 if (who !== 'guest' && !list.some((x) => x.id === who)) who = 'guest';
 const at = (k, id = who) => `${ROOT}${id}:${k}`;
