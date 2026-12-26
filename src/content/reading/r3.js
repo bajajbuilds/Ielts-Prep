@@ -1,0 +1,127 @@
+export default {
+  id: 3,
+  title: 'Reading Paper 3',
+  topics: 'Lighthouse lenses, the sand shortage, copies in museums',
+  parts: [
+    {
+      title: 'Bending Light: The Story of the Lighthouse Lens',
+      paras: [
+        'For most of history, a sailor approaching a coast at night had little to rely on but luck. The great lighthouse at Alexandria, built in the third century BC, was famous precisely because it was so unusual. Even in the seventeenth century, the majority of lighthouses were simply towers with a fire of wood or coal burning on top. They consumed enormous quantities of fuel, smoked badly, and were at their weakest in exactly the storms in which they were needed most.',
+        'The towers themselves were also vulnerable. The Eddystone rocks, which lie some twenty kilometres off the south-west coast of England, had wrecked so many ships that in the 1690s an eccentric showman named Henry Winstanley undertook to build a lighthouse there, the first to stand on a rock in the open sea. During construction he was captured by a French ship, but Louis XIV ordered his release, remarking that France was at war with England, not with humanity. The tower was first lit in 1698. Winstanley was so confident in it that he expressed a wish to be inside during the greatest storm there ever was. In November 1703 the wish was granted. By the following morning, the lighthouse and its builder had vanished.',
+        'A later Eddystone tower, completed by the engineer John Smeaton in 1759, was far more durable. Smeaton modelled its shape on the trunk of an oak tree, broad at the base and narrowing as it rose, and fixed its granite blocks together with joints like those used by carpenters. It became the pattern for lighthouses around the world. Yet its light came from just twenty-four candles. Engineers had learned how to make a tower that would survive. They had not learned how to make one that could be seen.',
+        'The first improvement came in the 1780s with the invention of an oil lamp by Aimé Argand, a Swiss. It had a circular wick inside a glass tube, and gave a bright, steady flame with little smoke. Placed in front of a curved metal mirror, it could throw a beam several times further than an open fire. Mirrors, however, wasted about half of the light that fell on them, and they lost their shine quickly in salt air. The alternative was a glass lens, which would bend the light into a beam as it passed through. The trouble was size. A lens powerful enough for a lighthouse would have had to be so thick that it would absorb much of the light, and so heavy that no tower could hold it.',
+        'The answer was provided by Augustin Fresnel, a French engineer of roads and bridges who studied the physics of light in his spare time. Fresnel recognised that what bends light is the curved surface of a lens, and that the glass behind the surface does nothing useful. He therefore removed it. His lens consisted of a central panel surrounded by rings of glass, each cut at a slightly different angle, so that all of them directed the light the same way. The result was thin, relatively light and astonishingly effective. When the first full-sized example was installed at Cordouan, at the mouth of the Gironde river, in 1823, its beam could be seen from more than thirty kilometres away. Fresnel did not enjoy his success for long. He had suffered from poor health all his life, and he died of tuberculosis in 1827, at the age of thirty-nine.',
+        'Fresnel lenses were made in a range of sizes known as orders. The largest, the first order, stood taller than a man and was intended for major coastal lights, while the sixth was small enough for a harbour wall. By arranging the glass in separate panels and rotating the whole structure, engineers could make the light appear to flash, and by varying the pattern they could give each lighthouse an identity of its own, so that a captain could tell not only that land was near but which piece of land it was. To turn several tonnes of glass smoothly was a challenge in itself. From the 1890s many lenses were floated in a bath of mercury, which reduced friction to such an extent that they could be moved with one finger. The danger of breathing mercury vapour was not understood, and it may account for some of the stories of lighthouse keepers who went mad.',
+        'France dominated the manufacture of lenses for decades, but not every country was quick to buy them. In the United States, the official responsible for lighthouses, Stephen Pleasonton, was an accountant with no technical training. He objected to the price, and stood by an inferior system of mirrors supplied by a friend. American sailors complained for years. After an investigation in 1851 he was removed from control, and within about a decade almost every lighthouse in the country had been fitted with a Fresnel lens. The saving in oil alone soon repaid the cost.',
+        'Caring for the lenses demanded patience. Keepers wore linen aprons so that their buttons would not scratch the glass, and cleaned it daily, using vinegar to remove grease. Electric light and automation eventually made the keepers unnecessary, and satellite navigation has now made many of the lighthouses themselves unnecessary too. A number of the great lenses have been moved to museums. But Fresnel\'s idea is all around us. Flattened and moulded in plastic, it is found in car headlights, in overhead projectors and in the solar cookers used in places where fuel is scarce, still doing what it was designed to do: taking light that would have been lost, and sending it where it is needed.'
+      ],
+      groups: [
+        { t: 'tf', kind: 'True / False / Not Given', n: [1, 6], items: {
+          1: 'Early lighthouses worked best in bad weather.',
+          2: 'Louis XIV wanted Winstanley to build a lighthouse in France.',
+          3: 'Winstanley was in his lighthouse when it was destroyed.',
+          4: 'The design of Smeaton\'s tower was influenced by the form of a tree.',
+          5: 'Argand\'s lamp was more expensive to run than a coal fire.',
+          6: 'Fresnel worked full time as a scientist.' } },
+        { t: 'gap', kind: 'Short-answer questions', n: [7, 10], limit: 'NO MORE THAN TWO WORDS', style: 'short', title: '',
+          html: `<ol class="short" start="7"><li>Which part of a lens did Fresnel realise was responsible for bending light? [[7]]</li><li>What name was given to the different sizes of Fresnel lens? [[8]]</li><li>What substance was used to help heavy lenses turn easily? [[9]]</li><li>What was the profession of Stephen Pleasonton? [[10]]</li></ol>` },
+        { t: 'gap', kind: 'Sentence completion', n: [11, 13], limit: 'ONE WORD ONLY', style: 'sentences', title: '',
+          html: `<ol class="short" start="11"><li>Keepers put on aprons to prevent their [[11]] from damaging the lens.</li><li>They used [[12]] to clean dirt from the glass.</li><li>In regions that lack fuel, Fresnel's idea is used in solar [[13]].</li></ol>` }
+      ],
+      key: {
+        1: ['FALSE', 'Paragraph 1: they "were at their weakest in exactly the storms in which they were needed most".'],
+        2: ['NOT GIVEN', 'Paragraph 2 says only that Louis XIV ordered Winstanley\'s release. There is nothing about a French lighthouse.'],
+        3: ['TRUE', 'Paragraph 2: he wished to be inside during a great storm, "the wish was granted", and "the lighthouse and its builder had vanished".'],
+        4: ['TRUE', 'Paragraph 3: he "modelled its shape on the trunk of an oak tree".'],
+        5: ['NOT GIVEN', 'Paragraph 4 compares brightness and smoke, not running costs.'],
+        6: ['FALSE', 'Paragraph 5: he was an engineer of roads and bridges who studied light "in his spare time".'],
+        7: ['curved surface|surface|the surface|the curved surface', 'Paragraph 5: "what bends light is the curved surface of a lens".'],
+        8: ['orders', 'Paragraph 6: "a range of sizes known as orders".'],
+        9: ['mercury', 'Paragraph 6: "floated in a bath of mercury, which reduced friction".'],
+        10: ['accountant|an accountant', 'Paragraph 7: he "was an accountant with no technical training".'],
+        11: ['buttons', 'Paragraph 8: "so that their buttons would not scratch the glass".'],
+        12: ['vinegar', 'Paragraph 8: "using vinegar to remove grease".'],
+        13: ['cookers', 'Paragraph 8: "the solar cookers used in places where fuel is scarce".']
+      }
+    },
+    {
+      title: 'Running Out of Sand',
+      lettered: true,
+      paras: [
+        'It seems absurd to suggest that the world could run short of sand. We picture deserts, beaches, whole coastlines of it. Yet sand and gravel are extracted in greater quantities than any other solid material on Earth, at an estimated fifty billion tonnes a year, enough to build a wall twenty-seven metres high and twenty-seven metres wide around the equator. In many regions it is being taken far faster than nature can replace it, and the consequences are only now becoming clear.',
+        'Most of it goes into buildings. Concrete is roughly three-quarters sand and gravel, held together by cement, and asphalt for roads contains even more. A single kilometre of motorway requires about thirty thousand tonnes. Sand is also melted to make glass, and in its purest form it is the raw material for the silicon chips inside our telephones and computers. As people move to cities in ever larger numbers, the demand grows. China is reported to have used more cement in three years at the beginning of this century than the United States used in the whole of the twentieth.',
+        'What about the deserts? Unfortunately, desert sand is of little use to a builder. Grains that have been blown about by the wind for thousands of years lose their edges and become smooth and round, like tiny marbles, and will not lock together firmly. Sand that has been carried by water is rougher and more angular. This explains why Dubai, which is surrounded by dunes, has imported sand from Australia for its construction projects. What the industry wants is sand from rivers, lakes and the shore, and these are precisely the places where its removal does most damage.',
+        'A river bed is not an inert heap of grains. When sand is dredged from it, the channel deepens and the banks collapse, sometimes carrying roads and houses with them. The level of water in the surrounding land falls, so that wells run dry. In the Mekong delta in Vietnam, where half a million people may have to be moved because of erosion, salt water from the sea is now creeping up the lowered river and spoiling rice fields. Wildlife suffers as well. The gharial, a fish-eating crocodile of northern India, needs sandbanks on which to lay its eggs, and it has disappeared from most of the rivers where it once lived.',
+        'The scale of the trade makes it hard to control. Sand is heavy and cheap, so it is generally dug close to where it will be used, by thousands of small operators, many of whom have no licence. In some countries criminal gangs have moved in, bribing officials and threatening those who speak out; journalists and police officers have been killed. Even where laws exist, few governments keep reliable figures on how much is being removed. As one United Nations report observed, we know more about the movement of almost any other commodity than about the one on which our cities are built.',
+        'There are alternatives, and some are already in use. Rock can be crushed to produce artificial sand, although this consumes a good deal of energy and the particles tend to be too sharp unless they are treated. Old buildings can be broken up and their concrete recycled, a practice that is well established in the Netherlands and Germany, where dumping such waste is heavily taxed. Glass bottles can be ground down. Ash from burnt household waste has been tried in road building in Singapore. Researchers in London have even developed a way of binding desert sand without cement, although whether it can be made cheaply enough has yet to be shown.',
+        'The simplest way to save sand, though, is to need less of it. Buildings that are repaired rather than demolished use none. Timber, which was dismissed for a century as a material for sheds, is now being used for towers of twenty storeys and more. Yet none of these measures will spread while sand costs next to nothing. The price that builders pay covers the digging and the lorry; it takes no account of the ruined well or the vanished river bank. Until it does, there will be little reason for anyone to change. Sand has been treated as if it were like air, something that is simply there. It would be wiser to think of it as we have learned to think of water, as a resource that has to be measured, shared and, above all, paid for.'
+      ],
+      groups: [
+        { t: 'match', kind: 'Matching headings', n: [14, 19], title: 'Choose the correct heading for each paragraph.', instr: 'Reading Passage 2 has seven paragraphs, A–G. Choose the correct heading for paragraphs B–G. There are two extra headings.', headings: true, opts: { i: 'Finding substitutes', ii: 'A trade without proper supervision', iii: 'Why the price must reflect the true cost', iv: 'The many uses of sand', v: 'How deserts are formed', vi: 'The wrong kind of sand', vii: 'The impact on people and nature', viii: 'A profitable export for poor countries' }, items: { 14: 'Paragraph B', 15: 'Paragraph C', 16: 'Paragraph D', 17: 'Paragraph E', 18: 'Paragraph F', 19: 'Paragraph G' } },
+        { t: 'gap', kind: 'Sentence completion', n: [20, 23], limit: 'ONE WORD ONLY', style: 'sentences', title: '',
+          html: `<ol class="short" start="20"><li>Very pure sand is needed for the production of silicon [[20]].</li><li>Desert sand is unsuitable for building because the grains are too smooth and [[21]].</li><li>In Vietnam, farmland that produces [[22]] is being damaged by salt water.</li><li>The gharial cannot reproduce without [[23]].</li></ol>` },
+        { t: 'multi', kind: 'Multiple choice (choose two)', n: [24, 25], q: 'Which TWO problems connected with alternatives to natural sand are mentioned?', o: ['Recycled concrete is weaker than new concrete.', 'Making artificial sand uses a lot of energy.', 'Ash from waste is poisonous.', 'A method of using desert sand may prove too expensive.', 'There is a shortage of glass bottles.'] },
+        { t: 'mc', kind: 'Multiple choice', n: [26, 26], qs: { 26: ['Why does the writer refer to water in the final paragraph?', ['to argue that water is more valuable than sand', 'to suggest how sand should be regarded in future', 'to warn that both resources are running out', 'to show that sand mining pollutes water supplies']] } }
+      ],
+      key: {
+        14: ['iv', 'Paragraph B lists concrete, asphalt, glass and silicon chips.'],
+        15: ['vi', 'Paragraph C explains why desert sand "is of little use to a builder".'],
+        16: ['vii', 'Paragraph D covers collapsed banks, dry wells, moved families, spoiled rice fields and wildlife.'],
+        17: ['ii', 'Paragraph E: the trade is "hard to control", many operators have no licence, and few governments keep figures.'],
+        18: ['i', 'Paragraph F: "There are alternatives, and some are already in use."'],
+        19: ['iii', 'Paragraph G: the price "takes no account of the ruined well". Using less is mentioned first, but the paragraph builds to the point about price.'],
+        20: ['chips', 'Paragraph B: "the raw material for the silicon chips".'],
+        21: ['round', 'Paragraph C: they "become smooth and round".'],
+        22: ['rice', 'Paragraph D: salt water is "spoiling rice fields".'],
+        23: ['sandbanks', 'Paragraph D: it "needs sandbanks on which to lay its eggs".'],
+        24: ['B', 'Paragraph F: crushing rock "consumes a good deal of energy".'],
+        25: ['D', 'Paragraph F: "whether it can be made cheaply enough has yet to be shown".'],
+        26: ['B', 'Paragraph G: "It would be wiser to think of it as we have learned to think of water."']
+      }
+    },
+    {
+      title: 'The Trouble with the Real Thing',
+      paras: [
+        'A visitor to the caves at Lascaux in south-west France will be shown bulls, horses and deer painted some seventeen thousand years ago, and will very probably come out moved. What the visitor has seen, however, is a copy. The original cave was closed to the public in 1963, after it was found that the breath of a thousand tourists a day was encouraging the growth of algae on the walls. Since then three replicas have been made, each more exact than the last. The guides make no secret of this. Few people ask for their money back.',
+        'Not everyone is content. There is a widespread feeling among those who care about art and history that a copy, however skilful, is a kind of lie. The philosopher Walter Benjamin gave this feeling its best-known expression in 1935, when he wrote that even the most perfect reproduction lacks one element, "its presence in time and space". He called this quality the aura of a work. The word has stuck, and it is now difficult to have a conversation about replicas without it. It does describe something real. To stand in front of a letter in Darwin\'s own handwriting is not the same as reading the words on a screen, and I would not trust anyone who claimed to feel no difference.',
+        'But we should be careful about where that feeling comes from. In tests, people who are told that an object is authentic report a stronger emotional response than those who are told that it is a replica, even when both groups have been shown the same thing. The aura, it would seem, is not a kind of radiation given off by old things. It is something we bring with us. That does not make it worthless; much that matters in life is of this sort. It does mean that museums which speak of the power of the original as though it were a property of the object, like its weight, are deceiving either us or themselves.',
+        'It is also worth recalling how recent our obsession with originals is. The Romans filled their houses with copies of Greek statues and thought none the worse of them; were it not for these copies, we should know very little about Greek sculpture at all. In the nineteenth century, no major museum was complete without its collection of plaster casts, which allowed a student in Edinburgh or Melbourne to study the masterpieces of Florence. In the twentieth century, fashion turned against them. Casts were moved to basements, given away and in some cases smashed with hammers. The loss is now regretted, and not only for sentimental reasons. Because the originals have since been worn away by pollution, a cast made in 1850 may preserve details that can no longer be seen on the statue itself.',
+        'This brings us to the strongest argument in favour of copies, which is that they buy time. Every object on display is slowly being destroyed by light, by damp and by the attention of those who love it. A museum has a duty to its present visitors, but it also has a duty to people who have not yet been born, and the two pull in opposite directions. A replica that can be touched, lit brightly and lent to a school relieves the pressure on the original. For blind visitors, who have been shut out of museums for most of their history, it may offer the only way in.',
+        'Digital scanning has raised the stakes. It is now possible to record the surface of a painting to within a fraction of a millimetre and to print it, brushstrokes and all. In 2007 a full-sized facsimile of an enormous painting by Veronese was installed in the monastery in Venice from which Napoleon\'s soldiers had removed the original two centuries earlier. The original remains in Paris, where it hangs in a crowded gallery opposite the Mona Lisa, at the wrong height and in the wrong light. Several critics who saw the copy, in the room for which the picture had been painted, admitted to an uncomfortable thought: that this was the more authentic experience of the two.',
+        'It would be naive to ignore the risks. A government that possesses a convincing replica may find it easier to neglect the original, or to refuse to return it to the country from which it was taken. Some have proposed that disputes over such objects might be settled by giving one side the original and the other a copy. As a solution it has a pleasing neatness, but one notices that those who suggest it always expect to keep the original. And there are places where a copy will not do. Nobody would wish to visit a replica of a concentration camp. In such places, what we require is not an image of the past but contact with it.',
+        'What matters in the end is candour. A replica becomes a fake only when somebody lies about it. If the label says plainly what the thing is, who made it and why, then the visitor has been treated as an adult and can decide what it is worth. I have stood in the third Lascaux, knowing that the rock was resin and that the paint had been dry for less than a year, and felt the hair rise on the back of my neck. I do not think that I was being fooled. I think that somebody seventeen thousand years ago had something to say about horses, and that it reached me.'
+      ],
+      groups: [
+        { t: 'yn', kind: 'Yes / No / Not Given', n: [27, 32], items: {
+          27: 'Visitors to Lascaux are misled into believing that they are seeing the original paintings.',
+          28: 'It is possible to feel something special in the presence of an original document.',
+          29: 'The emotional power of an original object is a physical characteristic of the object.',
+          30: 'Plaster casts were too expensive for most nineteenth-century museums.',
+          31: 'Old copies can sometimes provide information that is missing from the original.',
+          32: 'Sharing an original and a copy between two countries is a fair way to settle disputes.' } },
+        { t: 'mc', kind: 'Multiple choice', n: [33, 36], qs: {
+          33: ['What does the writer say about Benjamin\'s idea of "aura"?', ['It is no longer discussed.', 'It refers to a genuine experience.', 'It was misunderstood when it was published.', 'It applies only to works of art.']],
+          34: ['The writer refers to the Romans in order to show that', ['attitudes to copies have varied through history.', 'Greek sculpture was better than Roman sculpture.', 'copies are usually of poor quality.', 'museums have existed for a long time.']],
+          35: ['According to the writer, the main advantage of replicas is that they', ['are cheaper to insure than originals.', 'attract a greater number of visitors.', 'help originals to survive for longer.', 'are more accurate than they used to be.']],
+          36: ['What did some critics feel about the copy of the Veronese painting?', ['It showed the weaknesses of digital technology.', 'It should have been displayed in Paris.', 'It was hung in an unsuitable position.', 'Its setting made it seem truer than the original.']] } },
+        { t: 'match', kind: 'Matching sentence endings', n: [37, 40], title: 'Complete each sentence with the correct ending.', instr: 'There are two extra endings.', opts: { A: 'may be used as an excuse not to look after the original.', B: 'cannot take the place of the original.', C: 'is dishonest only if people are not told what it is.', D: 'was destroyed because of a change in fashion.', E: 'should not be touched by visitors.', F: 'can give access to people who were previously excluded.' }, items: { 37: 'For visitors who cannot see, a replica', 38: 'In the hands of some governments, a replica', 39: 'At sites connected with terrible events, a replica', 40: 'In general, a replica' } }
+      ],
+      key: {
+        27: ['NO', 'Paragraph 1: "The guides make no secret of this."'],
+        28: ['YES', 'Paragraph 2: seeing Darwin\'s handwriting is not the same as reading a screen, "and I would not trust anyone who claimed to feel no difference".'],
+        29: ['NO', 'Paragraph 3: "It is something we bring with us." Museums that treat it as a property of the object are deceiving us or themselves.'],
+        30: ['NOT GIVEN', 'Paragraph 4 says every major museum had casts. Their price is not mentioned.'],
+        31: ['YES', 'Paragraph 4: a cast from 1850 "may preserve details that can no longer be seen on the statue itself".'],
+        32: ['NO', 'Paragraph 7: it is neat, but "those who suggest it always expect to keep the original". The irony shows disagreement.'],
+        33: ['B', 'Paragraph 2: "It does describe something real."'],
+        34: ['A', 'Paragraph 4 opens with "how recent our obsession with originals is".'],
+        35: ['C', 'Paragraph 5: "the strongest argument in favour of copies... is that they buy time".'],
+        36: ['D', 'Paragraph 6: in the room for which it was painted, the copy felt like "the more authentic experience of the two".'],
+        37: ['F', 'Paragraph 5: blind visitors "have been shut out of museums... it may offer the only way in".'],
+        38: ['A', 'Paragraph 7: a government "may find it easier to neglect the original".'],
+        39: ['B', 'Paragraph 7: "there are places where a copy will not do", such as a concentration camp.'],
+        40: ['C', 'Paragraph 8: "A replica becomes a fake only when somebody lies about it."']
+      }
+    }
+  ]
+};
