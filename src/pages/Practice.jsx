@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import ExamPick from '../components/ExamPick.jsx';
 import { randomExam } from '../lib/content.js';
+import { Unfinished } from '../components/Unfinished.jsx';
 import { COUNT, partsOf, WHERE } from '../lib/mix.js';
 import { targetOf, useProfile } from '../lib/profile.js';
 import { fmt, MODULES, NAME, rawFor } from '../lib/scoring.js';
-import { attempts, draftIds } from '../lib/store.js';
 import NotFound from './NotFound.jsx';
 
 const INFO = {
@@ -21,6 +21,7 @@ export function Practice() {
   const p = useProfile(); useEffect(() => { document.title = 'Practice exams | IELTS Prep'; }, []);
   return <main className="wrap"><h1>Practice exams</h1><p className="lead">You get a different exam in each skill every time you open this page. Parts you have not seen come first, and the hardest ones are preferred.</p>
     {!p && <p><Link to="/start">Set your target and exam date</Link> to have the exams chosen for you.</p>}
+    <Unfinished />
     <div className="mods">{MODULES.map((m) => <div key={m} className="mod"><ExamPick m={m}><p className="fine">{INFO[m].len}. Your target: {fmt(targetOf(m))}</p></ExamPick><p className="more"><Link to={`/practice/${m}`}>More {NAME[m]} practice</Link></p></div>)}</div></main>;
 }
 
@@ -31,9 +32,8 @@ export function ModulePage() {
   const { module: m } = useParams(), ok = MODULES.includes(m); useProfile();
   useEffect(() => { if (ok) document.title = `${NAME[m]} practice | IELTS Prep`; }, [m]);
   if (!ok) return <NotFound />;
-  const drafts = draftIds(m).filter((id) => partsOf(m, id).length && id.includes('-'));
   return <main className="wrap"><p className="crumb"><Link to="/practice">All practice exams</Link></p><h1>{NAME[m]}</h1><p className="lead">{INFO[m].what}</p>
-    {drafts.map((id) => <div className="notice" key={id}><p>You have an unfinished exam: {partsOf(m, id).map((x) => x.type || x.title).join(', ')}.</p><Link className="btn small" to={`/practice/${m}/${id}`}>Continue it</Link></div>)}
+    <Unfinished key={m} m={m} />
     <div className="mod solo"><ExamPick key={m} m={m} /></div>
     <p className="fine">Exams are mixed from {STOCK[m]}. A part comes back only after you have seen all the others.</p>
     <dl className="facts"><div><dt>Format</dt><dd>{INFO[m].len}</dd></div><div><dt>Your target</dt><dd>{fmt(targetOf(m))}</dd></div><div><dt>What that takes</dt><dd>{takes(m)}</dd></div></dl>

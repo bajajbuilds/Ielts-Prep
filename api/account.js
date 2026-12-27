@@ -29,8 +29,8 @@ const isEmail = (s) => typeof s === 'string' && s.length <= 120 && /^[^\s@<>,;:"
 function cleanResults(list) {
   if (!Array.isArray(list)) return [];
   const num = (x, max) => (typeof x === 'number' && x >= 0 && x <= max ? x : undefined);
-  return list.slice(0, 100).filter((a) => a && MODS.includes(a.module) && /^[\d-]{1,12}$/.test(String(a.id)) && typeof a.date === 'string' && !Number.isNaN(Date.parse(a.date))).map((a) => ({
-    module: a.module, id: a.id, mode: a.mode === 'exam' ? 'exam' : 'practice', part: num(a.part, 4) ?? null, score: num(a.score, 40), total: num(a.total, 40), band: band(a.band) ? a.band : null, self: a.self === true || undefined, minutes: num(a.minutes, 1000), date: new Date(a.date).toISOString(),
+  return list.slice(0, 200).filter((a) => a && MODS.includes(a.module) && /^[\d-]{1,12}$/.test(String(a.id)) && typeof a.date === 'string' && !Number.isNaN(Date.parse(a.date))).map((a) => ({
+    module: a.module, id: a.id, mode: a.mode === 'exam' ? 'exam' : 'practice', part: num(a.part, 4) ?? null, score: num(a.score, 40), total: num(a.total, 40), band: band(a.band) ? a.band : null, self: a.self === true || undefined, minutes: num(a.minutes, 1000), date: new Date(a.date).toISOString(), at: typeof a.at === 'string' && !Number.isNaN(Date.parse(a.at)) ? new Date(a.at).toISOString() : undefined, note: typeof a.note === 'string' && a.note ? a.note.slice(0, 1500) : undefined,
     byKind: a.byKind && typeof a.byKind === 'object' ? Object.fromEntries(Object.entries(a.byKind).slice(0, 12).filter(([k, v]) => /^[\w /(),-]{1,50}$/.test(k) && v && num(v.right, 40) != null && num(v.total, 40) != null).map(([k, v]) => [k, { right: v.right, total: v.total }])) : undefined
   }));
 }
@@ -50,7 +50,7 @@ export async function POST(req) {
   const origin = req.headers.get('origin'), host = req.headers.get('x-forwarded-host') || req.headers.get('host');
   let same = false; try { same = !!origin && new URL(origin).host === host; } catch { /* not a web address */ }
   if (!same) return fail('This request did not come from the site.', 403);
-  const raw = await req.text(); if (raw.length > 90000) return fail('Too much data.', 413);
+  const raw = await req.text(); if (raw.length > 300000) return fail('Too much data.', 413);
   let b; try { b = JSON.parse(raw); } catch { return fail('The request could not be read.'); }
   const ip = hash(`ip:${(req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for') || '').split(',')[0].trim()}`).slice(0, 24);
   try {
@@ -78,8 +78,10 @@ export async function POST(req) {
       return json({ profile: { ...p, email: acc.email }, emailed, note });
     }
     if (b.action === 'results') {
-      const all = new Map([...(b.replace === true ? [] : acc.results), ...cleanResults(b.results)].map((a) => [a.date, a]));
-      acc.results = [...all.values()].sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 100); await save(); return json({ results: acc.results });
+      const all = new Map((b.replace === true ? [] : acc.results).map((a) => [a.date, a]));
+      // the same test from two devices: the one that was changed last wins
+      for (const a of cleanResults(b.results)) if (!all.has(a.date) || (a.at || '') >= (all.get(a.date).at || '')) all.set(a.date, a);
+      acc.results = [...all.values()].sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 200); await save(); return json({ results: acc.results });
     }
     if (b.action === 'delete') { await redis(['DEL', k]); return json({ ok: true }); }
     return fail('Unknown request.');

@@ -6,6 +6,12 @@ IELTS Academic practice for anyone who needs a high score: a different exam ever
 - `npm run dev` starts the site. `npm run build` builds it. Vercel deploys every push to `main`.
 - `npm run check` checks numbering, answer keys, word limits, recordings, and that every answer is in its passage or recording.
 
+## Results, notes and pausing
+
+- Every finished test is saved in the browser under the person who took it (`saveAttempt` in `src/lib/store.js`). Scores and notes also go to the account. Answers and Speaking recordings (the last 10 interviews) stay on the device.
+- An unfinished test is a draft with the answers, the time used and the place in the recording. It is written when the test is paused, when the page is left and every few seconds.
+- `src/lib/summary.js` turns results into the sentences, trends and day or week totals on the home page. `src/components/Charts.jsx` draws them.
+
 ## How exams are mixed
 
 `src/lib/mix.js` takes each part from a different exam. The address says which: `/practice/reading/4-2-6` is passage 1 of exam 4, passage 2 of exam 2 and passage 3 of exam 6. Parts the person has not seen come first, then harder ones (`level: 3`), then their weak question types. After adding or changing content, run `node scripts/build-index.mjs`.

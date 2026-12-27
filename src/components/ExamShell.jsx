@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export const clock = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, '0')}`;
 
@@ -13,10 +14,6 @@ export function useTimer({ limit, start = 0, running, onEnd }) {
   return { elapsed: t, left: limit ? Math.max(0, limit - t) : null };
 }
 
-export function useLeaveWarning(on) {
-  useEffect(() => { if (!on) return; const f = (e) => { e.preventDefault(); e.returnValue = ''; }; addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f); }, [on]);
-}
-
 /** Two-step button, so one stray click cannot end a test. */
 export function Confirm({ children, ask, yes, onYes, className = 'btn' }) {
   const ref = useRef(null);
@@ -24,18 +21,36 @@ export function Confirm({ children, ask, yes, onYes, className = 'btn' }) {
     <dialog ref={ref} className="dialog"><p>{ask}</p><div className="row"><button type="button" className="btn ghost" onClick={() => ref.current.close()}>Keep going</button><button type="button" className="btn" onClick={() => { ref.current.close(); onYes(); }}>{yes}</button></div></dialog></>;
 }
 
-export default function ExamShell({ title, timer, low, children, footer, actions, notes = true }) {
-  const [size, setSize] = useState('m'), [theme, setTheme] = useState('light'), [note, setNote] = useState(''), [open, setOpen] = useState(null);
+/** Runs save when the person leaves the page or closes the tab, and every few seconds in between. */
+export function useAutosave(save, on, every = 5000) {
+  const f = useRef(save); f.current = save; const live = useRef(on); live.current = on;
+  useEffect(() => {
+    const go = () => { if (live.current) f.current(); }, hide = () => document.visibilityState === 'hidden' && go();
+    const id = setInterval(go, every); addEventListener('pagehide', go); document.addEventListener('visibilitychange', hide);
+    return () => { clearInterval(id); removeEventListener('pagehide', go); document.removeEventListener('visibilitychange', hide); go(); };
+  }, []);
+}
+
+function Paused({ info, onContinue, leaveTo, leaveNote }) {
+  const ref = useRef(null); useEffect(() => ref.current.focus(), []);
+  return <div className="paused" role="dialog" aria-label="Paused"><div><h2>Paused</h2><p>{info}</p><p>Your answers are saved. You can continue now, or leave and come back to the same place later. {leaveNote}</p>
+    <div className="row"><button type="button" className="btn big" ref={ref} onClick={onContinue}>Continue</button><Link className="btn ghost big" to={leaveTo}>Save and leave</Link></div></div></div>;
+}
+
+/** onPause(true or false) turns the pause on and off. While paused the questions are covered. scratch is a ref that keeps the working notes. */
+export default function ExamShell({ title, timer, low, children, footer, actions, notes = true, paused, pausedInfo, onPause, leaveTo, leaveNote, scratch }) {
+  const [size, setSize] = useState('m'), [theme, setTheme] = useState('light'), [note, setNote] = useState(scratch?.current || ''), [open, setOpen] = useState(null);
   useEffect(() => { document.body.classList.add('in-exam'); return () => document.body.classList.remove('in-exam'); }, []);
   const tog = (k) => setOpen(open === k ? null : k);
   return <div className={`exam size-${size} theme-${theme}`}>
     <header className="xbar"><strong>{title}</strong>{timer && <span className={`timer ${low ? 'low' : ''}`} role="timer">{timer}</span>}
-      <div className="xtools">{notes && <button type="button" aria-expanded={open === 'n'} onClick={() => tog('n')}>Notes</button>}<button type="button" aria-expanded={open === 's'} onClick={() => tog('s')}>Display</button>{actions}</div></header>
+      <div className="xtools">{onPause && !paused && <button type="button" onClick={() => onPause(true)}>Pause</button>}{notes && !paused && <button type="button" aria-expanded={open === 'n'} onClick={() => tog('n')}>Notes</button>}<button type="button" aria-expanded={open === 's'} onClick={() => tog('s')}>Display</button>{!paused && actions}</div></header>
     {open === 's' && <div className="xpanel"><fieldset><legend>Text size</legend>{[['m', 'Standard'], ['l', 'Large'], ['xl', 'Extra large']].map(([k, l]) => <label key={k}><input type="radio" name="size" checked={size === k} onChange={() => setSize(k)} />{l}</label>)}</fieldset>
       <fieldset><legend>Colours</legend>{[['light', 'Black on white'], ['dark', 'White on black'], ['yellow', 'Yellow on black']].map(([k, l]) => <label key={k}><input type="radio" name="theme" checked={theme === k} onChange={() => setTheme(k)} />{l}</label>)}</fieldset></div>}
-    {open === 'n' && <div className="xpanel"><label className="notes">Your notes. They are not marked or saved.<textarea value={note} onChange={(e) => setNote(e.target.value)} rows="4" /></label></div>}
-    <main className="xmain">{children}</main>
-    {footer && <footer className="xfoot">{footer}</footer>}
+    {open === 'n' && <div className="xpanel"><label className="notes">Your notes. They are not marked, and they go when you finish.<textarea value={note} onChange={(e) => { setNote(e.target.value); if (scratch) scratch.current = e.target.value; }} rows="4" /></label></div>}
+    <main className="xmain" inert={!!paused}>{children}</main>
+    {footer && <footer className="xfoot" inert={!!paused}>{footer}</footer>}
+    {paused && <Paused info={pausedInfo} onContinue={() => onPause(false)} {...{ leaveTo, leaveNote }} />}
   </div>;
 }
 
